@@ -16,8 +16,10 @@ readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
 	"numpy>=1.25",
-    "pandas>=2.1",
+  "pandas>=2.1",
 	"pytest>=8.3.3",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
 ] 
 classifiers = [
     "Programming Language :: Python :: 3",
