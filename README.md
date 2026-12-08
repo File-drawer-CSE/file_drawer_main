@@ -11,7 +11,10 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/YOUR-ORG/file-drawer/actions"><img src="https://github.com/YOUR-ORG/file-drawer/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
+  <a href="https://github.com/File-drawer-CSE/file_drawer_main/actions">
+  <img src="https://github.com/File-drawer-CSE/file_drawer_main/actions/workflows/ci.yml/badge.svg"
+       alt="CI status">
+</a>
   <img src="https://img.shields.io/badge/python-3.10%2B-145580" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d9082" alt="License"></a>
 </p>
