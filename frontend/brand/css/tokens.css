@@ -1,0 +1,94 @@
+/* The File Drawer — design tokens. Generated from tokens.json. */
+
+@font-face { font-family: 'Lato'; src: url('../fonts/Lato-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('../fonts/Lato-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('../fonts/Lato-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Lato'; src: url('../fonts/Lato-900.woff2') format('woff2'); font-weight: 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../fonts/IBMPlexMono-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IBM Plex Mono'; src: url('../fonts/IBMPlexMono-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+
+:root, [data-theme="light"] {
+  --surface: #ffffff;
+  --surface-sunken: #f3f6f8;
+  --surface-raised: #ffffff;
+  --surface-inverse: #0c3a58;
+  --line: #dde5eb;
+  --line-strong: #7d8b97;
+  --ink: #0f2a3d;
+  --ink-muted: #556370;
+  --ink-inverse: #ffffff;
+  --ink-inverse-muted: #a9bccb;
+  --navy: #145580;
+  --on-navy: #ffffff;
+  --navy-soft: #e7eff5;
+  --navy-soft-ink: #145580;
+  --teal: #0d9082;
+  --teal-strong: #0a7a6e;
+  --on-teal: #ffffff;
+  --teal-soft: #e3f4f1;
+  --teal-soft-ink: #0a6b61;
+  --slate: #6d6e70;
+  --amber-soft: #fbf1dc;
+  --amber-ink: #8a5a00;
+  --danger: #b3261e;
+  --focus: #0a7a6e;
+  --shadow-hover: 0 2px 10px rgba(12, 58, 88, 0.10);
+}
+
+[data-theme="dark"] {
+  --surface: #0b1c28;
+  --surface-sunken: #081621;
+  --surface-raised: #112737;
+  --surface-inverse: #061520;
+  --line: #1f3a4f;
+  --line-strong: #5a7c96;
+  --ink: #e6eef4;
+  --ink-muted: #9db0bf;
+  --ink-inverse: #ffffff;
+  --ink-inverse-muted: #a9bccb;
+  --navy: #6fb3e0;
+  --on-navy: #061722;
+  --navy-soft: #16344a;
+  --navy-soft-ink: #a9d2ee;
+  --teal: #3cc4b2;
+  --teal-strong: #3cc4b2;
+  --on-teal: #04201c;
+  --teal-soft: #123a38;
+  --teal-soft-ink: #7fd8ca;
+  --slate: #9fa3a8;
+  --amber-soft: #3a2c10;
+  --amber-ink: #f2c46b;
+  --danger: #ff8a80;
+  --focus: #3cc4b2;
+  --shadow-hover: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+
+:root {
+  --font-sans: Lato, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+}
+
+/* Type styles: add the class, e.g. <h1 class="heading-1"> */
+.display { font-family: var(--font-sans); font-size: 52px; line-height: 58px; font-weight: 700; letter-spacing: -0.01em; }
+.heading-1 { font-family: var(--font-sans); font-size: 34px; line-height: 42px; font-weight: 700; }
+.heading-2 { font-family: var(--font-sans); font-size: 24px; line-height: 32px; font-weight: 700; }
+.heading-3 { font-family: var(--font-sans); font-size: 19px; line-height: 26px; font-weight: 700; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 26px; font-weight: 400; }
+.body-small { font-family: var(--font-sans); font-size: 14px; line-height: 22px; font-weight: 400; }
+.eyebrow { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 400; letter-spacing: 0.14em; text-transform: uppercase; }
+.label { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.02em; }
+.mono { font-family: var(--font-mono); font-size: 13px; line-height: 20px; font-weight: 400; }
+.mono-stat { font-family: var(--font-mono); font-size: 15px; line-height: 22px; font-weight: 500; }
