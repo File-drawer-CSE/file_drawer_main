@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/file-drawer-lockup-reversed.png">
-    <img src="assets/file-drawer-lockup-transparent.png" alt="The File Drawer: Null Results Repository" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/brand/logos/file-drawer-lockup-reversed.png">
+    <img src="frontend/brand/logos/file-drawer-lockup-transparent.png" alt="The File Drawer: Null Results Repository" width="320">
   </picture>
 </p>
 
@@ -115,7 +115,8 @@ file-drawer/
 ├── README.md
 ├── LICENSE
 ├── pyproject.toml
-├── assets/                   # logo files
+├── frontend/
+│   └── brand/logos/          # logo files
 ├── design/
 │   ├── user_stories.md
 │   ├── use_cases.md
