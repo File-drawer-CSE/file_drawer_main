@@ -1,20 +1,25 @@
+<!--
+  TEAM TODOs before Dec 18. Search this file for "TODO" and delete this comment when finished.
+  1. Check that frontend/brand/logos/ contains BOTH file-drawer-lockup-transparent.png and file-drawer-lockup-reversed.png.
+  2. Replace YOUR-ORG/file-drawer in the Installation clone command with the real GitHub path. If your workflow file isn't named ci.yml, change the badge link at the top to match.
+  3. Replace file_drawer with your real package name if it is different. It must match the folder in src/.
+  4. Fill in the data sources, the usage example, team contributions, and the AI disclosure.
+-->
+
 <p align="center">
-  <a href="https://github.com/File-drawer-CSE/file_drawer_main/actions">
-    <img src="https://github.com/File-drawer-CSE/file_drawer_main/actions/workflows/ci.yml/badge.svg" alt="CI status">
-  </a>
-  <img src="https://img.shields.io/badge/python-3.10%2B-145580" alt="Python 3.10+">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d9082" alt="License"></a>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="frontend/brand/logos/file-drawer-lockup-reversed.png">
+    <img src="frontend/brand/logos/file-drawer-lockup-transparent.png" alt="The File Drawer: Null Results Repository" width="320">
+  </picture>
 </p>
+
 <p align="center">
   <strong>Every study deserves a record.</strong><br>
   A searchable repository for null, inconclusive, and failed-replication results.
 </p>
 
 <p align="center">
-  <a href="https://github.com/File-drawer-CSE/file_drawer_main/actions">
-  <img src="https://github.com/File-drawer-CSE/file_drawer_main/actions/workflows/ci.yml/badge.svg"
-       alt="CI status">
-</a>
+  <a href="../../actions"><img src="../../actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <img src="https://img.shields.io/badge/python-3.10%2B-145580" alt="Python 3.10+">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-0d9082" alt="License"></a>
 </p>
@@ -51,7 +56,7 @@ The File Drawer makes depositing a null result take minutes instead of a full pa
 
 <!-- TODO: remove any component you didn't build and link each row to its design issue, e.g. "(#12)". -->
 
-Full component specifications are in the [repo Issues](https://github.com/YOUR-ORG/file-drawer/issues). User stories and use cases are in [`design/`](design/).
+Full component specifications are in the [repo Issues](../../issues). User stories and use cases are in [`design/`](design/).
 
 ## Installation
 
