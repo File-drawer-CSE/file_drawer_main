@@ -16,6 +16,29 @@ npm run dev                             # http://localhost:5173
 
 `npm run build` writes a static site to `frontend/dist/`.
 
+## Deploy on Vercel
+
+The site is a static build, so Vercel hosts it on the free Hobby plan.
+
+1. On vercel.com, go to **Add New → Project** and import `File-drawer-CSE/file_drawer_main`. The Vercel GitHub app may need an org owner to approve access to `File-drawer-CSE`.
+2. Set **Root Directory** to `frontend`. Vercel detects everything else (Vite, `npm run build`, output `dist`).
+3. Deploy. The production URL builds from `main`, and every other branch gets its own preview URL. Each push redeploys automatically.
+
+If the GitHub app can't be approved, deploy from this folder instead: run `npx vercel login`, then `npx vercel --prod`.
+
+`vercel.json` does two things:
+
+- It sends every path to `index.html`, so links like `/record/2` work when opened directly or refreshed.
+- It adds `X-Robots-Tag: noindex, nofollow`, together with a matching meta tag in `index.html`.
+
+**The site is deliberately hidden from search engines** while it shows fictional sample studies. Anyone with the link can still use it. To make it indexable once real records are connected:
+
+- Remove the `headers` block from `vercel.json`.
+- Remove the robots meta tag from `index.html`.
+- Add a `public/sitemap.xml`.
+
+Do not block crawlers with `robots.txt` to hide pages: a crawler that can't fetch a page never sees its noindex instruction.
+
 ## Pages
 
 | Route | Page |
