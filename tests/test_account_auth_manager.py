@@ -71,7 +71,7 @@ def verify_password_pbkdf2(password, stored_salt, stored_hash, iterations):
     return new_hash == stored_hash
 
 # Smoke test: A quick, basic test that checks if the program runs without crashing and handles the simplest possible input.
-def smoke_test():
+def test_smoke():
     """
     author: lhteng 
     reviewer: TBD
@@ -81,11 +81,11 @@ def smoke_test():
 
     assert verify_password_pbkdf2("SuzzalloAndAllenLibraries1926", salt, pw_hash, iterations)
 
-smoke_test()
-print("smoke test") 
+test_smoke()
+print("test_smoke") 
 
 # One-shot test: Single, standard, and valid input where you know the exact output.
-def one_shot_test():
+def test_one_shot():
     """
     author: lhteng 
     reviewer: TBD
@@ -97,11 +97,11 @@ def one_shot_test():
     assert len(bytes.fromhex(pw_hash)) == 32 # Confirm that hash is 32 bytes
     assert iterations == 500 # Confirm that the iterations are 500
 
-one_shot_test()
-print("one shot test") 
+test_one_shot()
+print("test_one_shot") 
 
 # Edge test: Checks boundary conditions or extreme inputs where code is most likely to break.
-def edge_test():
+def test_edge():
     """
     author: lhteng 
     reviewer: TBD
@@ -111,11 +111,11 @@ def edge_test():
 
     assert result is None # Function is exited early if the password is less than 15 characters
 
-edge_test()
-print("edge_test") 
+test_edge()
+print("test_edge") 
 
 # Pattern test: Runs multiple inputs. 
-def pattern_test():
+def test_pattern():
     """
     author: lhteng 
     reviewer: TBD
@@ -133,5 +133,5 @@ def pattern_test():
 
         assert verify_password_pbkdf2(passwords, salt, pw_hash, iterations)
 
-pattern_test()
-print("pattern_test") 
+test_pattern()
+print("test_pattern") 
