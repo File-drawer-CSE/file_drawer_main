@@ -13,6 +13,11 @@ records = json.load(open(FRONTEND + "src/data/records.json"))
 # that we will only know whether the file loads, not whether the records inside it are correct. Once we have actual 
 # records this will need to be changed to fit whatever record upload and maintenance structure we have
 def test_records_load():
+        """
+    author: mjschneider42
+    reviewer: lth-uw
+    category: smoke test
+    """
     assert len(records) > 0
 
 
@@ -21,6 +26,11 @@ def test_records_load():
 # I already know what this record should say, so I will confirm that its ID, title, outcome and number of participants
 # are stored as expected.
 def test_first_record():
+            """
+    author: mjschneider42
+    reviewer: lth-uw
+    category: one-shot test
+    """
     first = records[0]
     assert first["id"] == 1
     assert first["title"] == "Recalling past charitable acts does not reduce subsequent donations"
@@ -33,6 +43,11 @@ def test_first_record():
 # starting at 1, so ID 1 should exist. IDs that were never given out, like 0 or 99999, should not belong to any record.
 # If someone visits one of those, the website should show a "Not found" page instead of a study.
 def test_record_ids():
+            """
+    author: mjschneider42
+    reviewer: lth-uw
+    category: edge test
+    """
     ids = []
     for record in records:
         ids.append(record["id"])
@@ -46,6 +61,11 @@ def test_record_ids():
 # Every record should have a title, authors and a subfield, and its outcome should be
 # one of the four outcomes the website knows how to label.
 def test_records_pattern():
+            """
+    author: mjschneider42
+    reviewer: lth-uw
+    category: pattern test
+    """
     outcomes = ["null", "inconclusive", "underpowered", "stopped-early"]
     for record in records:
         assert "title" in record
