@@ -1,6 +1,6 @@
 <!--
   TEAM TODOs before Dec 18. Search this file for "TODO" and delete this comment when finished.
-  1. Check that frontend/brand/logos/ contains BOTH file-drawer-lockup-transparent.png and file-drawer-lockup-reversed.png.
+  1. Check that src/frontend/brand/logos/ contains BOTH file-drawer-lockup-transparent.png and file-drawer-lockup-reversed.png.
   2. Replace YOUR-ORG/file-drawer in the Installation clone command with the real GitHub path. If your workflow file isn't named ci.yml, change the badge link at the top to match.
   3. Replace file_drawer with your real package name if it is different. It must match the folder in src/.
   4. Fill in the data sources, the usage example, team contributions, and the AI disclosure.
@@ -8,8 +8,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="frontend/brand/logos/file-drawer-lockup-reversed.png">
-    <img src="frontend/brand/logos/file-drawer-lockup-transparent.png" alt="The File Drawer: Null Results Repository" width="320">
+    <source media="(prefers-color-scheme: dark)" srcset="src/frontend/brand/logos/file-drawer-lockup-reversed.png">
+    <img src="src/frontend/brand/logos/file-drawer-lockup-transparent.png" alt="The File Drawer: Null Results Repository" width="320">
   </picture>
 </p>
 
@@ -123,8 +123,6 @@ file-drawer/
 ├── README.md
 ├── LICENSE
 ├── pyproject.toml
-├── frontend/
-│   └── brand/logos/          # logo files
 ├── design/
 │   ├── user_stories.md
 │   ├── use_cases.md
@@ -132,9 +130,11 @@ file-drawer/
 │   └── <final presentation PDF>
 ├── examples/                 # usage walkthroughs
 ├── src/
-│   └── file_drawer/
-│       ├── __init__.py
-│       └── ...               # one module per component
+│   ├── file_drawer/          # Python backend
+│   │   ├── __init__.py
+│   │   └── ...               # one module per component
+│   └── frontend/             # React + Vite web app
+│       └── brand/logos/      # logo files
 ├── test/
 │   └── test_*.py
 └── .github/
