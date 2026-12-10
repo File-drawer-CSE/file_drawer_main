@@ -8,28 +8,24 @@ records = json.load(open(FRONTEND + "src/data/records.json"))
 
 
 ## Smoke Test
-# I am making a smoke test to test that the sample data file records.json loads at least one record. 
-# If it is missing or broken, no page can show any studies. The limitation of this test is
-# that we will only know whether the file loads, not whether the records inside it are correct. Once we have actual 
-# records this will need to be changed to fit whatever record upload and maintenance structure we have
 def test_records_load():
     """
     author: mjschneider42
     reviewer: lth-uw
     category: smoke test
+    summary: I am making a smoke test to test that the sample data file records.json loads at least one record. If it is missing or broken, no page can show any studies. The limitation of this test is that we will only know whether the file loads, not whether the records inside it are correct. Once we have actual records this will need to be changed to fit whatever record upload and maintenance structure we have.  
     """
     assert len(records) > 0
 
 
 ## One-Shot Test
-# I am making a one-shot test to test the first sample record, which the website shows when someone opens record 1.
-# I already know what this record should say, so I will confirm that its ID, title, outcome and number of participants
-# are stored as expected.
+
 def test_first_record():
     """
     author: mjschneider42
     reviewer: lth-uw
     category: one-shot test
+    summary: I am making a one-shot test to test the first sample record, which the website shows when someone opens record 1.
     """
     first = records[0]
     assert first["id"] == 1
@@ -39,14 +35,12 @@ def test_first_record():
 
 
 ## Edge Test
-# I am making an edge test to test the record IDs, which the website uses to open a record's page. Records are numbered
-# starting at 1, so ID 1 should exist. IDs that were never given out, like 0 or 99999, should not belong to any record.
-# If someone visits one of those, the website should show a "Not found" page instead of a study.
 def test_record_ids():
     """
     author: mjschneider42
     reviewer: lth-uw
     category: edge test
+    summary: I am making an edge test to test the record IDs, which the website uses to open a record's page. Records are numbered starting at 1, so ID 1 should exist. IDs that were never given out, like 0 or 99999, should not belong to any record. If someone visits one of those, the website should show a "Not found" page instead of a study.
     """
     ids = []
     for record in records:
@@ -57,14 +51,13 @@ def test_record_ids():
 
 
 ## Pattern Test
-# I am making a pattern test to test that every sample record follows the same format. 
-# Every record should have a title, authors and a subfield, and its outcome should be
-# one of the four outcomes the website knows how to label.
+
 def test_records_pattern():
     """
     author: mjschneider42
     reviewer: lth-uw
     category: pattern test
+    summary: I am making a pattern test to test that every sample record follows the same format. Every record should have a title, authors and a subfield, and its outcome should be one of the four outcomes the website knows how to label.
     """
     outcomes = ["null", "inconclusive", "underpowered", "stopped-early"]
     for record in records:
