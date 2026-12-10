@@ -9,6 +9,7 @@ dependencies:
   - astroquery>=0.4.8
   - h5py>=3.7
   - matplotlib
+  - nodejs>=20
   - numpy>=1.23
   - coverage
   - pip

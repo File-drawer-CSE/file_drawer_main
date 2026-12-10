@@ -14,3 +14,6 @@ htmlcov/
 
 # OS files
 .DS_Store
+# Frontend
+node_modules/
+frontend/dist/
