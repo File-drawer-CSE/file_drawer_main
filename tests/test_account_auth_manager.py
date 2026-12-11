@@ -27,25 +27,23 @@ import hashlib # Library used for generating cryptographic hashes
 import os # Library that allows code to interact with underlying operating systems
 
 # OWASP-inspired password limitations
-min_password_len = 15 # OWASP recommends that minimum password length should be 15 characters if multi-factor authentication is not enabled
-max_password_len = 70 # OWASP recommends that maximum password length should be at least 64 characters
+min_password_len = 15 # if multi-factor authentication is not enabled
+max_password_len = 70 # max length should be at least 64 characters
 
 # This function is used when someone creates an account (or changes their password). 
-# It takes in a password and gives back salt, hash, and the number of iterations. Instead of storing a password, we will store these 3 things
-# instead for security purposes.
-# Define the function: (1) password is required, (2) salt is optional and define to none, (3) iterations default to 600,000
+# Instead of storing a password, we will store salt, hash, and the number of iterations for security purposes. 
 def hash_password_pbkdf2(password, salt = None, iterations = 600000):
     """Hash password using PBKDF2 with SHA-256."""
 
-    if len(password) < min_password_len: # Checks is the user made a password that is more than 15 characters
+    if len(password) < min_password_len: 
         print(f"Password must be at least {min_password_len} characters")
         return # Exits function early
 
-    if len(password) > max_password_len: # Checks is the user made a password that is less than 70 characters
+    if len(password) > max_password_len: 
             print(f"Password must be at most {max_password_len} characters")
             return # Exits function early
     
-    if salt is None: # Checks is the user left out salt
+    if salt is None: 
         salt = os.urandom(32)  # Generates 32 random bytes (or 256 bits) to use as salt 
     
     elif isinstance(salt, str): # If salt is set to anything else, checks if salt was passed in as a text string
@@ -74,7 +72,7 @@ def verify_password_pbkdf2(password, stored_salt, stored_hash, iterations):
 def test_smoke():
     """
     author: lhteng 
-    reviewer: TBD
+    reviewer: mjschneider42
     category: smoke test
     """
     salt, pw_hash, iterations = hash_password_pbkdf2("SuzzalloAndAllenLibraries1926", iterations = 500)
@@ -88,7 +86,7 @@ print("test_smoke")
 def test_one_shot():
     """
     author: lhteng 
-    reviewer: TBD
+    reviewer: mjschneider42
     category: one shot test
     """
     salt, pw_hash, iterations = hash_password_pbkdf2("SuzzalloAndAllenLibraries1926", iterations = 500)
@@ -104,7 +102,7 @@ print("test_one_shot")
 def test_edge():
     """
     author: lhteng 
-    reviewer: TBD
+    reviewer: mjschneider42
     category: edge test
     """
     result = hash_password_pbkdf2("Suzzallo", iterations = 500)
@@ -118,7 +116,7 @@ print("test_edge")
 def test_pattern():
     """
     author: lhteng 
-    reviewer: TBD
+    reviewer: mjschneider42
     category: pattern test
     """
     passwords = [
