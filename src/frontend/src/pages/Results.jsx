@@ -5,7 +5,7 @@ import Icon from '../components/Icon';
 import SearchBar, { SCOPES } from '../components/SearchBar';
 import RecordCard from '../components/RecordCard';
 import FilterSidebar from '../components/FilterSidebar';
-import SampleDataNotice from '../components/SampleDataNotice';
+import Notice from '../components/Notice';
 import { FACETS, searchRecords } from '../lib/api';
 import useTitle from './useTitle';
 
@@ -33,12 +33,16 @@ export default function Results() {
   }, [params]);
 
   const [data, setData] = useState(null);
+  const [error, setError] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   useTitle(q ? `Results for "${q}"` : 'Browse studies');
 
   useEffect(() => {
     let live = true;
-    searchRecords({ q, scope, filters, sort, page, pageSize: PAGE_SIZE }).then((d) => live && setData(d));
+    setError('');
+    searchRecords({ q, scope, filters, sort, page, pageSize: PAGE_SIZE })
+      .then((d) => live && setData(d))
+      .catch((e) => live && setError(e.message));
     return () => {
       live = false;
     };
@@ -141,7 +145,7 @@ export default function Results() {
             </label>
           </div>
 
-          <SampleDataNotice />
+          {error && <Notice role="alert">{error}</Notice>}
 
           {data && data.total === 0 && (
             <div className="empty">

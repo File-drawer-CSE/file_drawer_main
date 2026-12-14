@@ -26,7 +26,7 @@ export default function RecordCard({ record, headingLevel = 3 }) {
       )}
       <StatsStrip record={record} />
       <div className="fd-card-foot">
-        {record.doi ? <span className="fd-doi">doi:{record.doi}</span> : <span>DOI pending moderator review</span>}
+        {record.doi && <span className="fd-doi">doi:{record.doi}</span>}
         <span>{filesSummary(record.files)}</span>
         <button
           type="button"

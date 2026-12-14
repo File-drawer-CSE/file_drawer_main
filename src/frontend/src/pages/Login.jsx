@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import Field from './Field';
-import OrcidButton from './OrcidButton';
 import useTitle from './useTitle';
 
 export default function Login() {
@@ -38,8 +37,6 @@ export default function Login() {
       <div className="auth-card">
         <h1 className="heading-1">Log in</h1>
         <p className="muted">Log in to deposit studies and manage your drawer.</p>
-        <OrcidButton onDone={() => navigate(from, { replace: true })} />
-        <p className="divider"><span>or use your email</span></p>
         <form onSubmit={submit} noValidate>
           {errors.form && <p className="error form-error" role="alert">{errors.form}</p>}
           <Field id="login-email" label="Email" error={errors.email}>
@@ -55,7 +52,6 @@ export default function Login() {
         <p className="auth-switch">
           New to The File Drawer? <Link to="/signup" state={{ from }}>Create an account</Link>
         </p>
-        <p className="proto-note">Prototype: accounts are stored only in this browser.</p>
       </div>
     </section>
   );

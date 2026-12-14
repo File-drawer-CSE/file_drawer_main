@@ -10,7 +10,8 @@ export function descriptor(r) {
   return `[${parts.join(', ')}]`;
 }
 
-const doiUrl = (r) => (r.doi ? `https://doi.org/${r.doi}` : 'DOI pending');
+// Studies without a DOI are cited by their permanent page on this site.
+const doiUrl = (r) => (r.doi ? `https://doi.org/${r.doi}` : `${window.location.origin}/record/${r.id}`);
 
 function apaAuthors(authors) {
   if (authors.length === 1) return authors[0];

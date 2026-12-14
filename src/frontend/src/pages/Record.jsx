@@ -1,34 +1,47 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { Check, Download, ExternalLink, FileText, Link as LinkIcon } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Check, Download, ExternalLink, FileText, Link as LinkIcon, Pencil, Trash2 } from 'lucide-react';
 import Icon from '../components/Icon';
 import { RecordTags } from '../components/OutcomeTag';
 import StatsStrip from '../components/StatsStrip';
 import CitationBox from '../components/CitationBox';
 import RecordCard from '../components/RecordCard';
-import SampleDataNotice from '../components/SampleDataNotice';
+import ConfirmDelete from '../components/ConfirmDelete';
+import Notice from '../components/Notice';
 import useCopy from '../components/useCopy';
-import { exportMetadata, getRecord, relatedRecords } from '../lib/api';
+import { deleteDeposit, exportMetadata, fileUrl, getRecord, relatedRecords } from '../lib/api';
+import { useAuth } from '../lib/auth';
 import { OUTCOMES, filesSummary, formatBytes, formatDate, formatEffect } from '../lib/format';
 import useTitle from './useTitle';
 import NotFound from './NotFound';
+
+// Shown to the owner (or an admin) when a study is not public yet.
+const STATUS_NOTICE = {
+  draft: 'This is a draft. Only you and the site admins can see it.',
+  review: 'In review: an admin will check this study before it is published. Only you and the admins can see it for now.',
+  rejected: 'An admin returned this study. Edit it and submit it again to publish it.',
+};
 
 export default function Record() {
   const { id } = useParams();
   const [record, setRecord] = useState(undefined);
   const [related, setRelated] = useState([]);
-  const [notice, setNotice] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [linkCopied, copyLink] = useCopy();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   useTitle(record?.title ?? 'Study');
 
   useEffect(() => {
     let live = true;
     setRecord(undefined);
-    getRecord(id).then((r) => {
-      if (!live) return;
-      setRecord(r);
-      if (r) relatedRecords(r).then((rel) => live && setRelated(rel));
-    });
+    getRecord(id)
+      .then((r) => {
+        if (!live) return;
+        setRecord(r);
+        if (r?.status === 'published') relatedRecords(r).then((rel) => live && setRelated(rel));
+      })
+      .catch(() => live && setRecord(null));
     return () => {
       live = false;
     };
@@ -38,8 +51,8 @@ export default function Record() {
   if (record === null) return <NotFound what="study" />;
 
   const effect = formatEffect(record.effect);
-  const download = (name) =>
-    setNotice(`File downloads are not connected in this prototype, so ${name} cannot be downloaded yet.`);
+  // Owners can change their study until it is published; admins can change any study.
+  const canEdit = user && (user.isAdmin || (user.id === record.ownerId && record.status !== 'published'));
 
   return (
     <>
@@ -56,13 +69,8 @@ export default function Record() {
           <h1 className="heading-1 record-title">{record.title}</h1>
           <p className="record-authors">{record.authors?.join(' · ')}</p>
           <p className="record-meta">
-            {record.doi ? (
-              <a className="fd-doi" href={`https://doi.org/${record.doi}`}>doi:{record.doi}</a>
-            ) : (
-              <span>DOI pending moderator review</span>
-            )}
+            {record.doi && <a className="fd-doi" href={`https://doi.org/${record.doi}`}>doi:{record.doi}</a>}
             <span>Deposited {formatDate(record.deposited)}</span>
-            <span>Version {record.version ?? 1}</span>
             <span>{record.license}</span>
           </p>
         </div>
@@ -70,7 +78,12 @@ export default function Record() {
 
       <div className="wrap record-layout">
         <div className="record-main">
-          {record.sample && <SampleDataNotice>This is a fictional sample record for demonstration.</SampleDataNotice>}
+          {record.status !== 'published' && (
+            <Notice>
+              {STATUS_NOTICE[record.status]}
+              {record.reviewNote && <> Admin's note: “{record.reviewNote}”</>}
+            </Notice>
+          )}
           <CitationBox record={record} />
 
           <section aria-labelledby="tested-heading" className="record-section">
@@ -130,20 +143,19 @@ export default function Record() {
             {record.files?.length ? (
               <ul className="file-list">
                 {record.files.map((f) => (
-                  <li key={f.name}>
+                  <li key={f.id}>
                     <Icon as={FileText} />
                     <span className="mono file-name">{f.name}</span>
                     <span className="muted">{formatBytes(f.size)}</span>
-                    <button type="button" className="fd-btn fd-btn-secondary fd-btn-sm" onClick={() => download(f.name)}>
+                    <a className="fd-btn fd-btn-secondary fd-btn-sm" href={fileUrl(f.id)} download={f.name}>
                       <Icon as={Download} /> Download<span className="fd-sr"> {f.name}</span>
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="muted">The depositor did not attach files to this record.</p>
             )}
-            <p className="status-note" role="status">{notice}</p>
           </section>
         </div>
 
@@ -175,10 +187,31 @@ export default function Record() {
               <button type="button" className="fd-btn fd-btn-secondary fd-btn-sm" onClick={() => copyLink(window.location.href)}>
                 <Icon as={linkCopied ? Check : LinkIcon} /> {linkCopied ? 'Copied' : 'Copy link'}
               </button>
+              {canEdit && (
+                <>
+                  <Link className="fd-btn fd-btn-secondary fd-btn-sm" to={`/deposit?edit=${record.id}`}>
+                    <Icon as={Pencil} /> Edit
+                  </Link>
+                  <button type="button" className="fd-btn fd-btn-secondary fd-btn-sm" onClick={() => setConfirmDelete(true)}>
+                    <Icon as={Trash2} /> Delete
+                  </button>
+                </>
+              )}
             </div>
           </div>
         </aside>
       </div>
+
+      {confirmDelete && (
+        <ConfirmDelete
+          record={record}
+          onCancel={() => setConfirmDelete(false)}
+          onConfirm={async () => {
+            await deleteDeposit(record.id);
+            navigate(user.isAdmin ? '/admin' : '/profile');
+          }}
+        />
+      )}
 
       {related.length > 0 && (
         <section className="band band-sunken" aria-labelledby="related-heading">

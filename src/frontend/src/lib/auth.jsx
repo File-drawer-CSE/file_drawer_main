@@ -1,98 +1,32 @@
-// Simulated accounts for the prototype. Accounts live in this browser's
-// localStorage, and passwords are stored only as SHA-256 hashes. Replace with
-// real server-side auth (and ORCID OAuth) before any public deployment.
+// Who is logged in. Accounts live on the server (src/file_drawer/accounts.py);
+// logging in sets an HttpOnly session cookie that the browser sends with every
+// API request, so this file only keeps a copy of the account for display.
 
 import { createContext, useContext, useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { localToday } from './format';
-
-const USERS_KEY = 'fd.users';
-const SESSION_KEY = 'fd.session';
+import * as api from './api';
 
 const AuthContext = createContext(null);
 
-const readJSON = (key, fallback) => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? fallback;
-  } catch {
-    return fallback;
-  }
-};
-
-async function hash(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-const publicProfile = ({ passwordHash, ...profile }) => profile;
-
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const email = localStorage.getItem(SESSION_KEY);
-    const u = email && readJSON(USERS_KEY, {})[email];
-    return u ? publicProfile(u) : null;
-  });
+  // undefined while we ask the server, then the account or null.
+  const [user, setUser] = useState(undefined);
 
   useEffect(() => {
-    if (user) localStorage.setItem(SESSION_KEY, user.email);
-    else localStorage.removeItem(SESSION_KEY);
-  }, [user]);
+    api.getMe().then(setUser).catch(() => setUser(null));
+  }, []);
 
-  async function signUp({ name, email, password, affiliation, orcid }) {
-    const users = readJSON(USERS_KEY, {});
-    const key = email.trim().toLowerCase();
-    if (users[key]) throw new Error('An account with this email already exists. Log in instead.');
-    users[key] = {
-      name: name.trim(),
-      email: key,
-      affiliation: affiliation.trim(),
-      orcid: orcid.trim(),
-      joined: localToday(),
-      passwordHash: await hash(password),
-    };
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    setUser(publicProfile(users[key]));
-  }
-
-  async function logIn(email, password) {
-    const u = readJSON(USERS_KEY, {})[email.trim().toLowerCase()];
-    if (!u || u.passwordHash !== (await hash(password))) {
-      throw new Error('That email and password do not match an account.');
-    }
-    setUser(publicProfile(u));
-  }
-
-  /** Simulated ORCID sign-in: creates or reuses a demo account. */
-  function logInWithOrcid() {
-    const users = readJSON(USERS_KEY, {});
-    const key = 'demo.researcher@example.org';
-    users[key] ??= {
-      name: 'Demo Researcher',
-      email: key,
-      affiliation: 'Example University',
-      orcid: '0000-0000-0000-0000',
-      joined: localToday(),
-      passwordHash: null,
-    };
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    setUser(publicProfile(users[key]));
-  }
-
-  function updateProfile(changes) {
-    const users = readJSON(USERS_KEY, {});
-    const u = { ...users[user.email], ...changes, email: user.email };
-    users[user.email] = u;
-    localStorage.setItem(USERS_KEY, JSON.stringify(users));
-    setUser(publicProfile(u));
-  }
-
-  const logOut = () => setUser(null);
-
-  return (
-    <AuthContext.Provider value={{ user, signUp, logIn, logInWithOrcid, logOut, updateProfile }}>
-      {children}
-    </AuthContext.Provider>
-  );
+  const value = {
+    user,
+    signUp: async (form) => setUser(await api.signUp(form)),
+    logIn: async (email, password) => setUser(await api.logIn(email, password)),
+    logOut: async () => {
+      await api.logOut();
+      setUser(null);
+    },
+    updateProfile: async (changes) => setUser(await api.updateMe(changes)),
+  };
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);
@@ -101,6 +35,16 @@ export const useAuth = () => useContext(AuthContext);
 export function RequireAuth({ children }) {
   const { user } = useAuth();
   const location = useLocation();
+  if (user === undefined) return <div className="wrap page-pad" aria-busy="true"><p>Loading…</p></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   return children;
+}
+
+/** Wrap a page that only admins may use. */
+export function RequireAdmin({ children }) {
+  const { user } = useAuth();
+  if (user && !user.isAdmin) {
+    return <div className="wrap page-pad"><h1 className="heading-2">Admins only</h1><p>This page is for site editors.</p></div>;
+  }
+  return <RequireAuth>{children}</RequireAuth>;
 }

@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { BadgeCheck, Eye, Pencil, Trash2 } from 'lucide-react';
+import { Eye, Pencil, Trash2 } from 'lucide-react';
+import ConfirmDelete from '../components/ConfirmDelete';
 import Icon from '../components/Icon';
 import { RecordTags } from '../components/OutcomeTag';
 import StatsStrip from '../components/StatsStrip';
 import { useAuth } from '../lib/auth';
-import { deleteDeposit, listMyRecords, simulateApproval } from '../lib/api';
+import { deleteDeposit, listMyRecords } from '../lib/api';
 import { filesSummary, formatDate } from '../lib/format';
 import Field from './Field';
 import { ORCID_RE } from './Signup';
@@ -18,31 +19,14 @@ const TABS = [
 ];
 
 const STATUS = {
-  review: 'In review: a moderator is checking the metadata. It gets a DOI when approved.',
-  published: 'Published',
+  review: 'In review: an admin is checking it before it is published.',
+  published: 'Published: anyone can find it in search.',
+  rejected: 'Returned by an admin. Edit it and submit it again.',
 };
 
-function ConfirmDelete({ record, onCancel, onConfirm }) {
-  const ref = useRef();
-  useEffect(() => {
-    ref.current?.showModal();
-  }, []);
-  return (
-    <dialog ref={ref} className="dialog" onCancel={onCancel} aria-labelledby="del-title">
-      <h2 id="del-title" className="heading-3">Delete this {record.status === 'draft' ? 'draft' : 'deposit'}?</h2>
-      <p>“{record.title || 'Untitled draft'}” will be removed from your drawer. This cannot be undone.</p>
-      <div className="fd-row dialog-actions">
-        <button type="button" className="fd-btn fd-btn-quiet" onClick={onCancel}>Cancel</button>
-        <button type="button" className="fd-btn fd-btn-secondary" onClick={onConfirm}>
-          <Icon as={Trash2} /> Delete
-        </button>
-      </div>
-    </dialog>
-  );
-}
-
-function DepositRow({ record, onDelete, onApprove }) {
+function DepositRow({ record, onDelete }) {
   const isDraft = record.status === 'draft';
+  const editable = record.status !== 'published';
   return (
     <article className="fd-card mine">
       <div className="fd-card-top">
@@ -55,29 +39,29 @@ function DepositRow({ record, onDelete, onApprove }) {
         {isDraft ? record.title || 'Untitled draft' : <Link to={`/record/${record.id}`}>{record.title}</Link>}
       </h3>
       {!isDraft && <p className="fd-card-authors">{STATUS[record.status]}</p>}
+      {record.reviewNote && <p className="fd-card-authors">Admin's note: “{record.reviewNote}”</p>}
       {record.hypothesis && <p className="fd-card-hyp"><b>TESTED</b>{record.hypothesis}</p>}
       {!isDraft && <StatsStrip record={record} />}
       <div className="fd-card-foot">
-        {record.doi ? <span className="fd-doi">doi:{record.doi}</span> : !isDraft && <span>DOI pending</span>}
+        {record.doi && <span className="fd-doi">doi:{record.doi}</span>}
         <span>{filesSummary(record.files)}</span>
         <span className="row-actions">
-          {isDraft ? (
-            <Link className="fd-btn fd-btn-secondary fd-btn-sm" to={`/deposit?draft=${record.id}`}>
-              <Icon as={Pencil} /> Continue editing
-            </Link>
-          ) : (
+          {!isDraft && (
             <Link className="fd-btn fd-btn-secondary fd-btn-sm" to={`/record/${record.id}`}>
               <Icon as={Eye} /> View
             </Link>
           )}
-          {record.status === 'review' && (
-            <button type="button" className="fd-btn fd-btn-quiet fd-btn-sm" onClick={onApprove} title="Prototype only">
-              <Icon as={BadgeCheck} /> Simulate approval
-            </button>
+          {/* Published studies can only be changed by an admin. */}
+          {editable && (
+            <>
+              <Link className="fd-btn fd-btn-secondary fd-btn-sm" to={`/deposit?edit=${record.id}`}>
+                <Icon as={Pencil} /> {isDraft ? 'Continue editing' : 'Edit'}
+              </Link>
+              <button type="button" className="fd-btn fd-btn-secondary fd-btn-sm" onClick={onDelete}>
+                <Icon as={Trash2} /> Delete
+              </button>
+            </>
           )}
-          <button type="button" className="fd-btn fd-btn-secondary fd-btn-sm" onClick={onDelete}>
-            <Icon as={Trash2} /> Delete
-          </button>
         </span>
       </div>
     </article>
@@ -92,22 +76,26 @@ function Settings({ user, updateProfile }) {
     setSaved(false);
     setForm({ ...form, [k]: e.target.value });
   };
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
     const next = {};
     if (!form.name.trim()) next.name = 'Enter your name as it should appear on citations.';
     if (form.orcid && !ORCID_RE.test(form.orcid.trim())) next.orcid = 'Use the 16-digit format 0000-0000-0000-0000.';
     setErrors(next);
     if (Object.keys(next).length) return;
-    updateProfile({ name: form.name.trim(), affiliation: form.affiliation.trim(), orcid: form.orcid.trim() });
-    setSaved(true);
+    try {
+      await updateProfile({ name: form.name.trim(), affiliation: form.affiliation.trim(), orcid: form.orcid.trim() });
+      setSaved(true);
+    } catch (err) {
+      setErrors({ name: err.message });
+    }
   }
   return (
     <form className="settings" onSubmit={submit} noValidate>
       <Field id="set-name" label="Full name" error={errors.name}>
         {(a) => <input {...a} value={form.name} onChange={set('name')} />}
       </Field>
-      <Field id="set-email" label="Email" hint="Email changes are not available in the prototype.">
+      <Field id="set-email" label="Email" hint="Your log-in email can't be changed here yet.">
         {(a) => <input {...a} value={user.email} readOnly />}
       </Field>
       <Field id="set-aff" label="Affiliation" optional>
@@ -132,11 +120,10 @@ export default function Profile() {
   const [mine, setMine] = useState(null);
   const [toDelete, setToDelete] = useState(null);
 
-  const reload = () => listMyRecords(user.email).then(setMine);
+  const reload = () => listMyRecords().then(setMine).catch(() => setMine([]));
   useEffect(() => {
     reload();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user.email]);
+  }, []);
 
   const deposits = mine?.filter((d) => d.status !== 'draft') ?? [];
   const drafts = mine?.filter((d) => d.status === 'draft') ?? [];
@@ -202,7 +189,7 @@ export default function Profile() {
               <p>
                 {tab === 'drafts'
                   ? 'Drafts you save while depositing appear here until you submit them.'
-                  : 'Studies you deposit appear here, with their review status and DOI.'}{' '}
+                  : 'Studies you deposit appear here, with their review status.'}{' '}
                 <Link to="/deposit">Start a deposit</Link>.
               </p>
             </div>
@@ -213,7 +200,6 @@ export default function Profile() {
                   key={r.id}
                   record={r}
                   onDelete={() => setToDelete(r)}
-                  onApprove={() => simulateApproval(user.email, r.id).then(reload)}
                 />
               ))}
             </div>
@@ -226,7 +212,7 @@ export default function Profile() {
           record={toDelete}
           onCancel={() => setToDelete(null)}
           onConfirm={async () => {
-            await deleteDeposit(user.email, toDelete.id);
+            await deleteDeposit(toDelete.id);
             setToDelete(null);
             reload();
           }}

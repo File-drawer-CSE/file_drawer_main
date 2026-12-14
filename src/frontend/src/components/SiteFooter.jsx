@@ -34,7 +34,7 @@ export default function SiteFooter() {
         </nav>
       </div>
       <div className="wrap footer-base">
-        <p>A CSE 583 project prototype. Records are released under CC BY 4.0, CC0 1.0 or MIT, chosen by the depositor.</p>
+        <p>A CSE 583 project at the University of Washington. Records are released under CC BY 4.0, CC0 1.0 or MIT, chosen by the depositor.</p>
       </div>
     </footer>
   );
