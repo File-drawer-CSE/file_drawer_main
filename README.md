@@ -13,7 +13,8 @@
 
 <p align="center">
   <strong>Every study deserves a record.</strong><br>
-  A searchable repository for null, inconclusive, and failed-replication results.
+  A searchable repository for null, inconclusive, and failed-replication results.<br>
+  <a href="https://file-drawer-main.onrender.com"><strong>Visit the live site →</strong></a>
 </p>
 
 <p align="center">
@@ -190,7 +191,7 @@ Admins can approve or return submissions, and edit or delete any study.
 
 ## Deploying
 
-The public site runs on [Render](https://render.com) as one web service that serves both the website and the API, built from the [`Dockerfile`](Dockerfile). Its database and uploaded files are kept on a 1 GB persistent disk, so they survive restarts and redeploys. A disk needs a paid Render plan; check Render's current pricing. All settings are in [`render.yaml`](render.yaml).
+The public site, **https://file-drawer-main.onrender.com**, runs on [Render](https://render.com) as one web service that serves both the website and the API, built from the [`Dockerfile`](Dockerfile). Its database and uploaded files are kept on a 1 GB persistent disk, so they survive restarts and redeploys. A disk needs a paid Render plan; check Render's current pricing. All settings are in [`render.yaml`](render.yaml).
 
 First-time setup (one team member, about 10 minutes):
 
