@@ -26,6 +26,8 @@ Deployment settings (environment variables, all optional):
   this app serves the website too, so one server provides the whole site.
 - ``FILE_DRAWER_HTTPS``: set to ``1`` when the site is served over HTTPS, so the login
   cookie is only ever sent over encrypted connections.
+- ``FILE_DRAWER_REQUIRE_DISK``: set to ``1`` to refuse to start unless the data folder
+  is a mounted disk (see :func:`file_drawer.storage.require_persistent_disk`).
 """
 
 import os
@@ -42,6 +44,10 @@ from . import accounts, records, search, storage
 from .database import connect
 
 SESSION_COOKIE = "fd_session"
+
+# Checked when the server starts, so a missing disk fails the deploy loudly
+# instead of losing every account and study on the next one.
+storage.require_persistent_disk()
 Outcome = Literal["null", "inconclusive", "underpowered", "stopped-early"]
 Flag = Literal["preregistered", "open-data", "open-materials", "preprint"]
 

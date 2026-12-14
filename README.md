@@ -202,6 +202,8 @@ First-time setup (one team member, about 10 minutes):
 
 After that, every push to `main` redeploys the site automatically, and the data stays on the disk.
 
+**Keeping the data.** Render replaces the container on every deploy, so only the disk mounted at `/var/data` survives. The site refuses to start without that disk: the deploy fails with "is not a persistent disk" in Render's log, and the previous version keeps running. If you see that message, add the disk on the service's **Disks** page (mount path `/var/data`) and deploy again.
+
 ## Development
 
 Run the tests with coverage:
