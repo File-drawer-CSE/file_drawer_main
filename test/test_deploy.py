@@ -1,9 +1,11 @@
 """Tests for the settings used when the site is deployed (see render.yaml)."""
 
+import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from conftest import PASSWORD
+from file_drawer import storage
 from file_drawer.api import SinglePageApp
 
 
@@ -26,3 +28,15 @@ def test_login_cookie_is_secure_over_https(visitor, monkeypatch):
     response = visitor.post("/api/auth/signup", json=signup)
     assert "secure" in response.headers["set-cookie"].lower()
     assert response.headers["x-robots-tag"] == "noindex, nofollow"
+
+
+def test_server_refuses_to_start_without_a_persistent_disk(monkeypatch):
+    monkeypatch.setenv("FILE_DRAWER_REQUIRE_DISK", "1")
+    # The test data folder is an ordinary folder, not a mounted disk.
+    with pytest.raises(RuntimeError, match="not a persistent disk"):
+        storage.require_persistent_disk()
+
+
+def test_disk_check_is_off_by_default(monkeypatch):
+    monkeypatch.delenv("FILE_DRAWER_REQUIRE_DISK", raising=False)
+    storage.require_persistent_disk()  # no error during local development

@@ -39,6 +39,30 @@ def data_dir() -> Path:
     return path
 
 
+def require_persistent_disk() -> None:
+    """Stop the server from starting if its data would be lost on the next deploy.
+
+    Hosting services such as Render replace the whole container on every deploy,
+    so only files on a separately mounted disk survive. When the
+    ``FILE_DRAWER_REQUIRE_DISK`` environment variable is ``1`` (the Dockerfile
+    sets it), the data folder must be such a mount.
+
+    Raises
+    ------
+    RuntimeError
+        If a disk is required but the data folder is not a mounted disk.
+    """
+    if os.environ.get("FILE_DRAWER_REQUIRE_DISK") != "1":
+        return
+    folder = data_dir().resolve()
+    if not os.path.ismount(folder):
+        raise RuntimeError(
+            f"{folder} is not a persistent disk, so accounts and studies would be lost on the "
+            "next deploy. Attach a disk at this path (on Render: the service's Disks page), "
+            "or set FILE_DRAWER_DATA to where the disk is mounted."
+        )
+
+
 def database_path() -> Path:
     """Return the path of the site's SQLite database file."""
     return data_dir() / "file_drawer.db"
