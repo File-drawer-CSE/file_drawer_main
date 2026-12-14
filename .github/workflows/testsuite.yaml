@@ -44,5 +44,10 @@ jobs:
       - name: Install
         run: pip install --no-deps .
 
-      - name: Run Tests
-        run: pytest
+      - name: Lint and check formatting
+        run: |
+          ruff check .
+          ruff format --check .
+
+      - name: Run Tests with coverage
+        run: pytest --cov=file_drawer --cov-report=term-missing

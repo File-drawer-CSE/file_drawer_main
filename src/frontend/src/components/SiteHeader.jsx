@@ -49,6 +49,7 @@ function AccountMenu({ user, onLogOut }) {
           </p>
           <Link role="menuitem" to="/profile" onClick={() => setOpen(false)}>My drawer</Link>
           <Link role="menuitem" to="/profile?tab=settings" onClick={() => setOpen(false)}>Account settings</Link>
+          {user.isAdmin && <Link role="menuitem" to="/admin" onClick={() => setOpen(false)}>Admin review</Link>}
           <button role="menuitem" type="button" onClick={onLogOut}>
             <Icon as={LogOut} /> Log out
           </button>
@@ -67,8 +68,8 @@ export default function SiteHeader() {
   useDismiss(menuOpen, setMenuOpen, ref);
   useEffect(() => setMenuOpen(false), [location.pathname, location.search]);
 
-  const onLogOut = () => {
-    logOut();
+  const onLogOut = async () => {
+    await logOut();
     navigate('/');
   };
 
@@ -76,6 +77,7 @@ export default function SiteHeader() {
     { to: '/search', label: 'Browse' },
     { to: '/about', label: 'How it works' },
     ...(user ? [{ to: '/profile', label: 'My drawer' }] : []),
+    ...(user?.isAdmin ? [{ to: '/admin', label: 'Admin' }] : []),
   ];
   const onDeposit = location.pathname.startsWith('/deposit');
 

@@ -15,19 +15,51 @@ description = "One line package description"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-	"numpy>=1.25",
+  "numpy>=1.25",
   "pandas>=2.1",
-	"pytest>=8.3.3",
   "fastapi>=0.115",
   "uvicorn>=0.30",
-] 
+  "python-multipart>=0.0.9",  # lets FastAPI accept file uploads
+]
+
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
 ]
 
+[project.optional-dependencies]
+dev = ["pytest>=8.3.3", "pytest-cov", "httpx", "ruff"]
+
+[project.scripts]
+file-drawer-admin = "file_drawer.admin:main"
+
 [tool.setuptools_scm]
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "test"]
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, UP: modern syntax, B: likely bugs, D: docstrings
+select = ["E", "F", "I", "UP", "B", "D"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's Depends(...) and Query(...) defaults are the intended pattern.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.per-file-ignores]
+# Test functions are documented by their names and the team's HW3 docstring
+# template, whose one-line summaries run long, so docstring and line-length
+# rules are relaxed for tests only.
+"test/*" = ["D", "E501"]
 
 [project.urls]
 Homepage = "https://github.com/your_repo"

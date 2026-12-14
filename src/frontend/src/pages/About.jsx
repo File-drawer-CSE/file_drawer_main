@@ -10,7 +10,7 @@ const ISSUES_URL = 'https://github.com/File-drawer-CSE/file_drawer_main/issues';
 
 const FAQ = [
   ['Is a deposit the same as a publication?',
-    'No. A deposit is a citable record with a DOI, closer to a dataset or preprint than a journal article. It is not peer reviewed, though a moderator checks that the metadata is complete and the files are safe to share. You can still publish the study elsewhere later.'],
+    'No. A deposit is a citable record with its own permanent page, closer to a dataset or preprint than a journal article. It is not peer reviewed, though an admin checks that the metadata is complete and the files are safe to share. You can still publish the study elsewhere later.'],
   ['Can I deposit a study that is also under review at a journal?',
     'Usually yes. Most journals allow data and preprint deposits. Check your target journal\'s policy if you are unsure.'],
   ['What if my study was badly designed or underpowered?',
@@ -18,9 +18,9 @@ const FAQ = [
   ['Do I have to share my data?',
     'No, but it helps. A record with only the hypothesis, design, sample size and estimate is still useful. Open data and materials earn their own tags and make the study usable in meta-analyses.'],
   ['Can I edit or withdraw a deposit?',
-    'You can edit drafts at any time. Once a record has a DOI, changes create a new version and the earlier version stays visible, as on other repositories. Withdrawn records keep a tombstone page so citations still resolve.'],
+    'You can edit or delete a study until it is published. After that, contact the site admins, who can correct or remove it.'],
   ['Who runs The File Drawer?',
-    'It began as a CSE 583 project at the University of Washington. This site is a prototype: the studies shown are fictional samples, and deposits are stored only in your browser.'],
+    'It began as a CSE 583 project at the University of Washington. Studies are reviewed by the project team before they are published.'],
 ];
 
 export default function About() {
@@ -91,12 +91,12 @@ export default function About() {
                 <p>Five short steps: title, hypothesis, design, results and files. About twenty minutes. Save a draft at any point.</p>
               </li>
               <li>
-                <h3 className="heading-3">A moderator checks the metadata</h3>
+                <h3 className="heading-3">An admin checks the metadata</h3>
                 <p>We check that required fields are complete, the title states the finding, and files contain no identifiable participant data. This is not peer review.</p>
               </li>
               <li>
-                <h3 className="heading-3">It gets a DOI</h3>
-                <p>Once approved, the record is published with a DOI and a ready-to-copy citation, and it shows up in search.</p>
+                <h3 className="heading-3">It is published</h3>
+                <p>Once approved, the record is published with a ready-to-copy citation, and it shows up in search straight away.</p>
               </li>
             </ol>
           </section>
@@ -174,12 +174,9 @@ export default function About() {
               can be indexed.
             </p>
             <p>
-              Records with a DOI are kept permanently. If a record has to be withdrawn, its page stays up with an
-              explanation so existing citations still resolve.
-            </p>
-            <p className="muted">
-              This is a prototype. Sample records are fictional, and accounts and deposits are kept only in your browser.{' '}
-              <Link to="/search">Browse the sample records</Link>.
+              Published records are kept unless the site admins have to remove them, for example because a file
+              could identify a participant.{' '}
+              <Link to="/search">Browse the studies</Link>.
             </p>
           </section>
         </div>

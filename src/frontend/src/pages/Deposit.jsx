@@ -5,7 +5,7 @@ import Icon from '../components/Icon';
 import { RecordTags } from '../components/OutcomeTag';
 import StatsStrip from '../components/StatsStrip';
 import { useAuth } from '../lib/auth';
-import { listMyRecords, saveDeposit } from '../lib/api';
+import { MAX_FILE_BYTES, deleteFile, getRecord, saveDeposit, uploadFile } from '../lib/api';
 import { DESIGNS, LICENSES, OUTCOMES, SUBFIELDS, formatBytes } from '../lib/format';
 import Field from './Field';
 import useTitle from './useTitle';
@@ -53,7 +53,6 @@ function toRecord(f, authorName) {
     effect: est == null ? null : { metric: f.metric, estimate: est, lo: numOrNull(f.lo), hi: numOrNull(f.hi) },
     power: f.power === '' ? null : { target: f.powerTarget.trim() || null, value: Number(f.power) },
     keywords: f.keywords.split(',').map((k) => k.trim()).filter(Boolean),
-    files: f.files,
     license: f.license,
   };
 }
@@ -146,8 +145,8 @@ function Confirmation({ record }) {
     <div className="wrap narrow page-pad">
       <div className="confirm-panel" role="status">
         <span className="confirm-icon" aria-hidden="true"><Check size={22} strokeWidth={2.4} /></span>
-        <h1 className="heading-2">Your study is in the drawer.</h1>
-        <p>It will get a DOI once a moderator checks the metadata.</p>
+        <h1 className="heading-2">Submitted for review.</h1>
+        <p>An admin will check the study. Once it is approved, anyone can find it in search. You can follow its status in My drawer.</p>
       </div>
       <article className="fd-card review-card">
         <div className="fd-card-top"><RecordTags record={record} /></div>
@@ -168,8 +167,13 @@ export default function Deposit() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  const draftId = params.get('draft');
+  const editId = params.get('edit');
   const [f, setF] = useState({ ...EMPTY, authors: user.name });
+  // Files chosen in the Files step that have not been uploaded yet. They are
+  // uploaded after the study is saved, because uploads need the study's id.
+  const [newFiles, setNewFiles] = useState([]);
+  const [loadedStatus, setLoadedStatus] = useState(null);
+  const [busy, setBusy] = useState(false);
   const [step, setStep] = useState(0);
   const [maxStep, setMaxStep] = useState(0);
   const [errors, setErrors] = useState({});
@@ -179,12 +183,16 @@ export default function Deposit() {
   const fileInput = useRef();
 
   useEffect(() => {
-    if (!draftId) return;
-    listMyRecords(user.email).then((list) => {
-      const d = list.find((x) => x.id === draftId && x.status === 'draft');
-      if (d) setF(fromRecord(d));
+    if (!editId) return;
+    getRecord(editId).then((r) => {
+      if (!r) return setStatus('That study could not be found.');
+      setF(fromRecord(r));
+      setLoadedStatus(r.status);
     });
-  }, [draftId, user.email]);
+  }, [editId]);
+
+  // An admin editing a published study saves it straight back; it stays published.
+  const editingPublished = loadedStatus === 'published';
 
   useEffect(() => {
     headingRef.current?.focus();
@@ -211,10 +219,45 @@ export default function Deposit() {
     window.scrollTo({ top: 0 });
   };
 
+  /** Upload the files chosen since the last save. Returns a message for each one that failed. */
+  async function uploadNewFiles(recordId) {
+    const stillPending = [];
+    const errors = [];
+    for (const file of newFiles) {
+      try {
+        await uploadFile(recordId, file);
+      } catch (err) {
+        stillPending.push(file);
+        errors.push(`${file.name}: ${err.message}`);
+      }
+    }
+    setNewFiles(stillPending);
+    return errors;
+  }
+
+  /** Save the study (as a draft, or for review), then upload its new files. */
+  async function save(submitForReview) {
+    setBusy(true);
+    try {
+      const saved = await saveDeposit(toRecord(f, user.name), submitForReview);
+      const uploadErrors = await uploadNewFiles(saved.id);
+      const record = await getRecord(saved.id);
+      setF((prev) => ({ ...prev, id: record.id, files: record.files }));
+      return { record, uploadErrors };
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function saveDraft() {
-    const saved = await saveDeposit(user.email, toRecord(f, user.name), 'draft');
-    setF((prev) => ({ ...prev, id: saved.id }));
-    setStatus('Draft saved. You can finish it later from My drawer.');
+    try {
+      const { uploadErrors } = await save(false);
+      setStatus(uploadErrors.length
+        ? `Draft saved, but some files did not upload. ${uploadErrors.join(' ')}`
+        : 'Draft saved. You can finish it later from My drawer.');
+    } catch (err) {
+      setStatus(err.message);
+    }
   }
 
   async function submit() {
@@ -228,29 +271,51 @@ export default function Deposit() {
         return;
       }
     }
-    const saved = await saveDeposit(user.email, toRecord(f, user.name), 'review');
-    setSubmitted(saved);
-    window.scrollTo({ top: 0 });
+    try {
+      const { record, uploadErrors } = await save(true);
+      if (uploadErrors.length) {
+        setStep(3);
+        setStatus(`Your study was saved, but some files did not upload. ${uploadErrors.join(' ')} Submit again to retry.`);
+        return;
+      }
+      if (editingPublished) return navigate(`/record/${record.id}`);
+      setSubmitted(record);
+      window.scrollTo({ top: 0 });
+    } catch (err) {
+      setStatus(err.message);
+    }
   }
 
   function addFiles(list) {
-    const added = [...list].map((file) => ({ name: file.name, size: file.size }));
-    setF((prev) => ({
-      ...prev,
-      files: [...prev.files.filter((x) => !added.some((a) => a.name === x.name)), ...added],
-    }));
+    const chosen = [...list];
+    const ok = chosen.filter((file) => file.size > 0 && file.size <= MAX_FILE_BYTES);
+    const refused = chosen.filter((file) => !ok.includes(file)).map((file) => file.name);
+    setNewFiles((prev) => [...prev.filter((p) => !ok.some((file) => file.name === p.name)), ...ok]);
+    setStatus(refused.length ? `Not added (empty or over 50 MB): ${refused.join(', ')}.` : '');
+  }
+
+  async function removeSavedFile(file) {
+    try {
+      await deleteFile(file.id);
+      setF((prev) => ({ ...prev, files: prev.files.filter((x) => x.id !== file.id) }));
+    } catch (err) {
+      setStatus(err.message);
+    }
   }
 
   if (submitted) return <Confirmation record={submitted} />;
 
   const preview = toRecord(f, user.name);
+  const fileCount = f.files.length + newFiles.length;
 
   return (
     <>
       <section className="band band-sunken deposit-head">
         <div className="wrap">
           <p className="eyebrow">Deposit a study</p>
-          <h1 className="heading-1">{draftId ? 'Continue your draft' : 'Put a study in the drawer'}</h1>
+          <h1 className="heading-1">
+            {!editId ? 'Put a study in the drawer' : loadedStatus === 'draft' ? 'Continue your draft' : 'Edit the study'}
+          </h1>
           <p className="muted measure">
             Five short steps, about twenty minutes. Only the title, subfield, hypothesis, design, sample size and
             summary are required. Everything else makes your record more useful.{' '}
@@ -392,7 +457,7 @@ export default function Deposit() {
             <>
               <div className="field">
                 <span className="label" id="files-label">Files</span>
-                <p className="hint">Data, analysis code, materials or a short report. In this prototype only the file names and sizes are kept; nothing is uploaded.</p>
+                <p className="hint">Data, analysis code, materials or a short report, up to 50 MB each. Files are uploaded when you save or submit.</p>
                 <div
                   className="dropzone"
                   onDragOver={(e) => e.preventDefault()}
@@ -408,15 +473,25 @@ export default function Deposit() {
                   <input ref={fileInput} type="file" multiple hidden aria-labelledby="files-label"
                     onChange={(e) => { addFiles(e.target.files); e.target.value = ''; }} />
                 </div>
-                {f.files.length > 0 && (
+                {fileCount > 0 && (
                   <ul className="file-list">
                     {f.files.map((file) => (
-                      <li key={file.name}>
+                      <li key={`saved-${file.id}`}>
                         <Icon as={FileText} />
                         <span className="mono file-name">{file.name}</span>
                         <span className="muted">{formatBytes(file.size)}</span>
+                        <button type="button" className="fd-btn fd-btn-quiet fd-btn-sm" onClick={() => removeSavedFile(file)}>
+                          <Icon as={X} /> Remove<span className="fd-sr"> {file.name}</span>
+                        </button>
+                      </li>
+                    ))}
+                    {newFiles.map((file) => (
+                      <li key={`new-${file.name}`}>
+                        <Icon as={FileText} />
+                        <span className="mono file-name">{file.name}</span>
+                        <span className="muted">{formatBytes(file.size)} · not uploaded yet</span>
                         <button type="button" className="fd-btn fd-btn-quiet fd-btn-sm"
-                          onClick={() => setF((p) => ({ ...p, files: p.files.filter((x) => x.name !== file.name) }))}>
+                          onClick={() => setNewFiles((prev) => prev.filter((x) => x !== file))}>
                           <Icon as={X} /> Remove<span className="fd-sr"> {file.name}</span>
                         </button>
                       </li>
@@ -459,7 +534,7 @@ export default function Deposit() {
                 <StatsStrip record={preview} />
                 <p className="review-abstract">{preview.abstract}</p>
                 <p className="fd-card-foot">
-                  <span>{preview.files.length} {preview.files.length === 1 ? 'file' : 'files'}</span>
+                  <span>{fileCount} {fileCount === 1 ? 'file' : 'files'}</span>
                   <span>{preview.license}</span>
                   {preview.otherFiles && <span>Also includes: {preview.otherFiles}</span>}
                   {preview.keywords.length > 0 && <span>Keywords: {preview.keywords.join(', ')}</span>}
@@ -486,16 +561,18 @@ export default function Deposit() {
               <button type="button" className="fd-btn fd-btn-quiet" onClick={() => navigate(-1)}>Cancel</button>
             )}
             <span className="spacer" />
-            <button type="button" className="fd-btn fd-btn-secondary" onClick={saveDraft}>
-              <Icon as={Save} /> Save draft
-            </button>
+            {!editingPublished && (
+              <button type="button" className="fd-btn fd-btn-secondary" onClick={saveDraft} disabled={busy}>
+                <Icon as={Save} /> Save draft
+              </button>
+            )}
             {step < STEPS.length - 1 ? (
               <button type="submit" className="fd-btn fd-btn-primary">
                 Continue <Icon as={ArrowRight} />
               </button>
             ) : (
-              <button type="submit" className="fd-btn fd-btn-deposit">
-                <Icon as={ArrowUp} /> Submit for review
+              <button type="submit" className="fd-btn fd-btn-deposit" disabled={busy}>
+                <Icon as={ArrowUp} /> {busy ? 'Saving…' : editingPublished ? 'Save changes' : 'Submit for review'}
               </button>
             )}
           </div>

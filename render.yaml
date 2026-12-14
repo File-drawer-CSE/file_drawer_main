@@ -1,0 +1,21 @@
+# Render Blueprint: one web service that runs the whole File Drawer site
+# (built from the Dockerfile). In Render, choose New > Blueprint and pick this
+# repository. Every push to main then redeploys the site.
+services:
+  - type: web
+    name: file-drawer
+    runtime: docker
+    plan: starter # a paid plan is needed for the persistent disk below
+    branch: main
+    healthCheckPath: /api/stats
+    # The database and uploaded files live on this disk, so they survive
+    # restarts and redeploys.
+    disk:
+      name: file-drawer-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: FILE_DRAWER_DATA
+        value: /var/data
+      - key: FILE_DRAWER_HTTPS
+        value: "1"

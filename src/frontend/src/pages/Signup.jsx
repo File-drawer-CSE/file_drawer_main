@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import Field from './Field';
-import OrcidButton from './OrcidButton';
 import useTitle from './useTitle';
 
 export const ORCID_RE = /^\d{4}-\d{4}-\d{4}-\d{3}[\dX]$/;
@@ -42,8 +41,6 @@ export default function Signup() {
       <div className="auth-card">
         <h1 className="heading-1">Create an account</h1>
         <p className="muted">You need an account to deposit a study. Searching and reading never require one.</p>
-        <OrcidButton label="Sign up with ORCID" onDone={() => navigate(from, { replace: true })} />
-        <p className="divider"><span>or use your email</span></p>
         <form onSubmit={submit} noValidate>
           {errors.form && <p className="error form-error" role="alert">{errors.form}</p>}
           <Field id="su-name" label="Full name" error={errors.name}>
@@ -68,7 +65,6 @@ export default function Signup() {
         <p className="auth-switch">
           Already have an account? <Link to="/login" state={{ from }}>Log in</Link>
         </p>
-        <p className="proto-note">Prototype: accounts are stored only in this browser.</p>
       </div>
     </section>
   );

@@ -4,7 +4,6 @@ import { ArrowRight, ArrowUp, BookMarked, Quote, Search as SearchIcon } from 'lu
 import Icon from '../components/Icon';
 import SearchBar from '../components/SearchBar';
 import RecordCard from '../components/RecordCard';
-import SampleDataNotice from '../components/SampleDataNotice';
 import { recentRecords, repositoryStats } from '../lib/api';
 import { SUBFIELDS } from '../lib/format';
 import useTitle from './useTitle';
@@ -25,10 +24,12 @@ export default function Home() {
   useTitle(null);
   const navigate = useNavigate();
   const [recent, setRecent] = useState([]);
-  const stats = repositoryStats();
+  const [stats, setStats] = useState({ studies: 0, participants: 0, preregistered: 0, subfieldCounts: {} });
 
   useEffect(() => {
-    recentRecords(3).then(setRecent);
+    // If the server is unreachable the page still renders, with empty counts.
+    recentRecords(3).then(setRecent).catch(() => {});
+    repositoryStats().then(setStats).catch(() => {});
   }, []);
 
   const search = (q, scope = 'all') => {
@@ -46,7 +47,7 @@ export default function Home() {
           <h1 id="hero-heading" className="display">Every study deserves a record.</h1>
           <p className="lead">
             Find out whether someone has already tested your question, and deposit the studies
-            that did not find an effect. Each one gets a DOI and a citation.
+            that did not find an effect. Each one gets a permanent page and a citation.
           </p>
           <SearchBar
             id="home-search"
@@ -69,7 +70,7 @@ export default function Home() {
             </div>
             <div>
               <dt>Preregistered</dt>
-              <dd>{Math.round((stats.preregistered / stats.studies) * 100)}%</dd>
+              <dd>{stats.studies ? Math.round((stats.preregistered / stats.studies) * 100) : 0}%</dd>
             </div>
           </dl>
         </div>
@@ -86,10 +87,16 @@ export default function Home() {
               Browse all studies <Icon as={ArrowRight} />
             </Link>
           </div>
-          <SampleDataNotice />
-          <div className="card-list">
-            {recent.map((r) => <RecordCard key={r.id} record={r} />)}
-          </div>
+          {recent.length === 0 ? (
+            <div className="empty">
+              <h2 className="heading-3">The drawer is empty so far.</h2>
+              <p>Studies appear here once an admin has reviewed them. <Link to="/deposit">Deposit the first one</Link>.</p>
+            </div>
+          ) : (
+            <div className="card-list">
+              {recent.map((r) => <RecordCard key={r.id} record={r} />)}
+            </div>
+          )}
         </div>
       </section>
 
@@ -134,7 +141,7 @@ export default function Home() {
             <div className="why">
               <span className="why-icon"><Icon as={Quote} /></span>
               <h3 className="heading-3">Get credit without a full paper</h3>
-              <p>A deposit takes about twenty minutes. You get a DOI and a ready-made citation, and your study can be cited like any other output.</p>
+              <p>A deposit takes about twenty minutes. You get a permanent page and a ready-made citation, and your study can be cited like any other output.</p>
             </div>
           </div>
         </div>
@@ -144,7 +151,7 @@ export default function Home() {
         <div className="wrap cta-inner">
           <div>
             <h2 id="cta-heading" className="heading-1">Have a study in your file drawer?</h2>
-            <p className="lead">Add its hypothesis, design and key numbers. Attach data and materials if you can. A moderator checks the metadata, then it gets a DOI.</p>
+            <p className="lead">Add its hypothesis, design and key numbers. Attach data and materials if you can. An admin checks the metadata, then it is published.</p>
           </div>
           <div className="cta-actions">
             <Link className="fd-btn fd-btn-deposit" to="/deposit">
