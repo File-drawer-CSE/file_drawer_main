@@ -6,12 +6,12 @@ build-backend = "setuptools.build_meta"
 name = "file-drawer"
 dynamic = ["version"]
 authors = [
-  {name="name1", email="email1@uw.edu"},
-  {name="name2", email="email2@uw.edu"},
-  {name="name2", email="email2@uw.edu"},
+  {name="MJ Schneider"},
   {name="Abhi Sidhu", email="abhiss09@uw.edu"},
+  {name="Aseel Rawashdeh"},
+  {name="Lay Heng Teng"},
 ]
-description = "One line package description"
+description = "A searchable repository and website for null and inconclusive research results"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -62,5 +62,5 @@ convention = "numpy"
 "test/*" = ["D", "E501"]
 
 [project.urls]
-Homepage = "https://github.com/your_repo"
-Issues = "https://github.com/your_repo/issues"
+Homepage = "https://github.com/File-drawer-CSE/file_drawer_main"
+Issues = "https://github.com/File-drawer-CSE/file_drawer_main/issues"

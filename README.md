@@ -1,8 +1,7 @@
 <!--
   TEAM TODOs before Dec 18. Search this file for "TODO" and delete this comment when finished.
-  1. Check that src/frontend/brand/logos/ contains BOTH file-drawer-lockup-transparent.png and file-drawer-lockup-reversed.png.
-  2. Replace file_drawer with your real package name if it is different. It must match the folder in src/.
-  3. Fill in the data sources and the AI disclosure, and check your row in the team table.
+  1. Fill in the data sources and the AI disclosure, and check your row in the team table.
+  2. Add the final presentation PDF to design/.
 -->
 
 <p align="center">
@@ -14,7 +13,8 @@
 
 <p align="center">
   <strong>Every study deserves a record.</strong><br>
-  A searchable repository for null, inconclusive, and failed-replication results.
+  A searchable repository for null, inconclusive, and failed-replication results.<br>
+  <a href="https://file-drawer-main.onrender.com"><strong>Visit the live site →</strong></a>
 </p>
 
 <p align="center">
@@ -43,17 +43,15 @@ The File Drawer makes depositing a null result take minutes instead of a full pa
 
 ## Features
 
-| Component | What it does |
-|---|---|
-| **Search & Filter Engine** | Finds studies by keyword or hypothesis and filters by field, design, sample size, and outcome |
-| **Entry Record Manager** | Creates and validates study records with structured metadata |
-| **Upload Service** | Deposits a study, its data files, and its materials |
-| **File Storage & Download Service** | Stores deposited files and serves them for download |
-| **Account & Authentication Manager** | Handles sign-in and ownership of deposits |
-| **Saved Collections Manager** | Lets users save and organize studies into collections |
-| **Web Interface** | A point-and-click front end for non-programmers |
-
-<!-- TODO: remove any component you didn't build and link each row to its design issue, e.g. "(#12)". -->
+| Component | What it does | Code | Design issues |
+|---|---|---|---|
+| **Database** | Stores studies, files and accounts in SQLite, and upgrades older databases in place | [`database.py`](src/file_drawer/database.py) | [#15](https://github.com/File-drawer-CSE/file_drawer_main/issues/15), [#16](https://github.com/File-drawer-CSE/file_drawer_main/issues/16), [#17](https://github.com/File-drawer-CSE/file_drawer_main/issues/17) |
+| **Search & Filter Engine** | Finds studies by keyword, title, author or hypothesis, and filters by outcome, subfield, design, openness and year | [`search.py`](src/file_drawer/search.py) | [#18](https://github.com/File-drawer-CSE/file_drawer_main/issues/18), [#19](https://github.com/File-drawer-CSE/file_drawer_main/issues/19), [#20](https://github.com/File-drawer-CSE/file_drawer_main/issues/20) |
+| **Entry Record Manager** | Saves and validates study records and moves them through review (draft, in review, published, returned) | [`records.py`](src/file_drawer/records.py) | [#6](https://github.com/File-drawer-CSE/file_drawer_main/issues/6) |
+| **Upload, File Storage & Download** | Stores each study's data, code and documents (up to 50 MB each) and serves them for download | [`storage.py`](src/file_drawer/storage.py) | [#6](https://github.com/File-drawer-CSE/file_drawer_main/issues/6) |
+| **Account & Authentication Manager** | Sign-up, log-in, hashed passwords, password resets, and admin rights | [`accounts.py`](src/file_drawer/accounts.py), [`admin.py`](src/file_drawer/admin.py) | [#11](https://github.com/File-drawer-CSE/file_drawer_main/issues/11) |
+| **Web API** | Connects the website to everything above, and enforces who may see and change what | [`api.py`](src/file_drawer/api.py) | [#9](https://github.com/File-drawer-CSE/file_drawer_main/issues/9) |
+| **Web Interface** | A point-and-click site for searching, depositing and reviewing studies | [`src/frontend/`](src/frontend/) | [#9](https://github.com/File-drawer-CSE/file_drawer_main/issues/9), [#10](https://github.com/File-drawer-CSE/file_drawer_main/issues/10), [#11](https://github.com/File-drawer-CSE/file_drawer_main/issues/11), [#12](https://github.com/File-drawer-CSE/file_drawer_main/issues/12), [#13](https://github.com/File-drawer-CSE/file_drawer_main/issues/13), [#14](https://github.com/File-drawer-CSE/file_drawer_main/issues/14) |
 
 Full component specifications are in the [repo Issues](../../issues). User stories and use cases are in [`design/`](design/).
 
@@ -108,7 +106,7 @@ Recalling past charitable acts does not reduce subsequent donations | Social psy
 
 To run the full website instead, see [Running the website](#running-the-website).
 
-A longer walkthrough is in [`examples/`](examples/).
+A longer walkthrough, from deposit through review to search, is in [`examples/walkthrough.py`](examples/walkthrough.py). Run it with `python examples/walkthrough.py`.
 
 ### Data
 
@@ -133,7 +131,8 @@ file-drawer/
 │   ├── use_cases.md
 │   ├── <technology review presentation>
 │   └── <final presentation PDF>
-├── examples/                 # usage walkthroughs
+├── examples/
+│   └── walkthrough.py        # deposit, review and search, start to finish
 ├── src/
 │   ├── file_drawer/          # Python backend
 │   │   ├── api.py            # JSON API the website calls (FastAPI)
@@ -192,7 +191,7 @@ Admins can approve or return submissions, and edit or delete any study.
 
 ## Deploying
 
-The public site runs on [Render](https://render.com) as one web service that serves both the website and the API, built from the [`Dockerfile`](Dockerfile). Its database and uploaded files are kept on a 1 GB persistent disk, so they survive restarts and redeploys. A disk needs a paid Render plan; check Render's current pricing. All settings are in [`render.yaml`](render.yaml).
+The public site, **https://file-drawer-main.onrender.com**, runs on [Render](https://render.com) as one web service that serves both the website and the API, built from the [`Dockerfile`](Dockerfile). Its database and uploaded files are kept on a 1 GB persistent disk, so they survive restarts and redeploys. A disk needs a paid Render plan; check Render's current pricing. All settings are in [`render.yaml`](render.yaml).
 
 First-time setup (one team member, about 10 minutes):
 
