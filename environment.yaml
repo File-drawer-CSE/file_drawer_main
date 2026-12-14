@@ -1,28 +1,20 @@
-# Sample conda yaml
+# Conda environment for developing The File Drawer, and the one CI tests in.
+# Create it with:  conda env create -f environment.yaml && conda activate cse583
 
-name: cse583 #name of environment
+name: cse583
 channels:
   - conda-forge
 dependencies:
-  - astropy>=6.0
-  - astropy-healpix>=1.0.2
-  - astroquery>=0.4.8
-  - h5py>=3.7
-  - matplotlib
-  - nodejs>=20
-  - numpy>=1.23
-  - coverage
+  - nodejs>=20 # builds and runs the website in src/frontend
+  - numpy>=1.25
+  - pandas>=2.1
   - pip
-  - pre-commit
-  - pypandoc
+  - setuptools_scm>=8.1
+  # Tests, coverage and style checks
+  - pytest
   - pytest-cov
   - ruff
-  - pyuvdata>=3.2.3
-  - scipy>=1.9
-  - setuptools_scm>=8.1
-  - sphinx
   - pip:
-      - lunarsky>=1.0
       # Website backend (see src/file_drawer/api.py) and its test client
       - fastapi>=0.115
       - uvicorn>=0.30
