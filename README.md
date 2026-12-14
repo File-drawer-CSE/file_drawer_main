@@ -1,6 +1,6 @@
 <!--
   TEAM TODOs before Dec 18. Search this file for "TODO" and delete this comment when finished.
-  1. Fill in the data sources and the AI disclosure, and check your row in the team table.
+  1. Fill in the AI disclosure, and check your row in the team table.
   2. Add the final presentation PDF to design/.
 -->
 
@@ -110,14 +110,16 @@ A longer walkthrough, from deposit through review to search, is in [`examples/wa
 
 ### Data
 
-The File Drawer draws on these data sources:
+The live site is seeded with two real, unpublished studies by MJ Schneider and Cheryl Kaiser (University of Washington). Each was deposited through the website and approved through the admin review, just as any new study would be.
 
 | Source | What we use it for | How to get it |
 |---|---|---|
-| TODO: Source 1 | TODO | TODO: link, or "included in `data/`" |
-| TODO: Source 2 | TODO | TODO |
+| **Study 1:** *Past self-continuity is not associated with intellectual humility, engagement across differences or polarization* (online survey, N = 107) | A null result: anonymized survey responses (`file_drawer_NSF.csv`) with its regression results in the record | [Record 1](https://file-drawer-main.onrender.com/record/1) on the live site |
+| **Study 2:** *Self concept change in the transition to college: The moderating role of first-generation identity* (UW subject pool, N = 287) | An underpowered result (65% power for the moderation test): write-up (PDF), anonymized pilot data (`pilot_data.csv`) and R analysis code (`pilot_code.Rmd`) | [Record 2](https://file-drawer-main.onrender.com/record/2) on the live site |
 
-**Limitations:** TODO. For example: the coverage is limited to the fields we seeded, metadata is self-reported by depositors, and the example records are synthetic.
+The data files are stored on the site's server, not in this repository, and can be downloaded from each record page. The examples and tests use small made-up studies, so they run without these files.
+
+**Limitations:** the repository currently holds two studies, both by the same authors and in one subfield (social psychology). Neither was preregistered. Metadata is entered by depositors and checked by an admin, not independently verified.
 
 ## Repository structure
 
