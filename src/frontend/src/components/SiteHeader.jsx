@@ -36,9 +36,9 @@ function AccountMenu({ user, onLogOut }) {
         aria-haspopup="true"
         onClick={() => setOpen(!open)}
       >
+        {/* One icon: the initials circle. The full name is for screen readers. */}
         <span className="avatar" aria-hidden="true">{initials(user.name)}</span>
-        <span className="fd-sr">Account menu for </span>
-        <span className="account-name">{user.name.split(' ')[0]}</span>
+        <span className="fd-sr">Account menu for {user.name}</span>
         <Icon as={ChevronDown} />
       </button>
       {open && (

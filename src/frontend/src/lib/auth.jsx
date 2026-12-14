@@ -25,6 +25,8 @@ export function AuthProvider({ children }) {
       setUser(null);
     },
     updateProfile: async (changes) => setUser(await api.updateMe(changes)),
+    // A reset link logs the user in once the new password is saved.
+    resetPassword: async (token, password) => setUser(await api.resetPassword(token, password)),
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

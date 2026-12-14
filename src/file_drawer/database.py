@@ -7,6 +7,7 @@ All tables live in one SQLite file:
   as soon as they are saved.
 - ``files``: the data, code and documents attached to each study.
 - ``users`` and ``sessions``: researcher accounts and their log-in sessions.
+- ``password_resets``: one-time links for choosing a new password.
 
 The schema version is stored in ``PRAGMA user_version``. When an older database
 is opened, :func:`connect` adds the missing columns and rebuilds the search index,
@@ -43,6 +44,11 @@ CREATE TABLE IF NOT EXISTS users (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE TABLE IF NOT EXISTS sessions (
+    token_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    expires_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS password_resets (
     token_hash TEXT PRIMARY KEY,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TEXT NOT NULL

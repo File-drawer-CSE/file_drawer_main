@@ -4,13 +4,14 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, Eye, Pencil, Trash2, Undo2 } from 'lucide-react';
+import { Check, Copy, Eye, KeyRound, Pencil, Trash2, Undo2 } from 'lucide-react';
 import ConfirmDelete from '../components/ConfirmDelete';
 import Icon from '../components/Icon';
 import Notice from '../components/Notice';
 import { RecordTags } from '../components/OutcomeTag';
 import StatsStrip from '../components/StatsStrip';
-import { approveRecord, deleteDeposit, listForAdmin, rejectRecord } from '../lib/api';
+import useCopy from '../components/useCopy';
+import { approveRecord, createResetLink, deleteDeposit, listForAdmin, rejectRecord } from '../lib/api';
 import { filesSummary, formatDate } from '../lib/format';
 import useTitle from './useTitle';
 
@@ -37,6 +38,45 @@ function RejectForm({ onCancel, onSend }) {
         <button type="submit" className="fd-btn fd-btn-primary fd-btn-sm" disabled={!note.trim()}>Send back</button>
         <button type="button" className="fd-btn fd-btn-quiet fd-btn-sm" onClick={onCancel}>Cancel</button>
       </div>
+    </form>
+  );
+}
+
+/** Creates a one-time password reset link for a researcher who forgot their password. */
+function ResetLinkBox() {
+  const [email, setEmail] = useState('');
+  const [link, setLink] = useState('');
+  const [error, setError] = useState('');
+  const [copied, copy] = useCopy();
+  async function submit(e) {
+    e.preventDefault();
+    setError('');
+    setLink('');
+    try {
+      const { path } = await createResetLink(email.trim());
+      setLink(window.location.origin + path);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  return (
+    <form className="aside-box settings" onSubmit={submit} noValidate>
+      <h2 className="heading-3"><Icon as={KeyRound} /> Password reset link</h2>
+      <p className="muted">For a researcher who forgot their password. Send them the link; it works once, within an hour.</p>
+      <div className="field">
+        <label className="label" htmlFor="reset-email">Their account email</label>
+        <input id="reset-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+        {error && <p className="error">{error}</p>}
+      </div>
+      <button type="submit" className="fd-btn fd-btn-secondary fd-btn-sm" disabled={!email.trim()}>Create link</button>
+      {link && (
+        <p className="fd-row">
+          <span className="mono">{link}</span>
+          <button type="button" className="fd-btn fd-btn-secondary fd-btn-sm" onClick={() => copy(link)}>
+            <Icon as={copied ? Check : Copy} /> {copied ? 'Copied' : 'Copy'}
+          </button>
+        </p>
+      )}
     </form>
   );
 }
@@ -163,6 +203,10 @@ export default function Admin() {
             </div>
           )}
         </div>
+      </div>
+
+      <div className="wrap page-pad">
+        <ResetLinkBox />
       </div>
 
       {toDelete && (
