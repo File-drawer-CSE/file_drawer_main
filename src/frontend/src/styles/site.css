@@ -461,3 +461,6 @@ a, button, input, select, textarea, label, summary { touch-action: manipulation;
   .hero .lead, .lead-ink, .tested { font-size: 17px; line-height: 26px; }
   .auth-card { padding: var(--space-6) var(--space-4); }
 }
+
+/* Long one-time links (password resets) wrap instead of overflowing their box. */
+.aside-box .mono { word-break: break-all; }

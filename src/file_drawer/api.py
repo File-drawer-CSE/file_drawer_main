@@ -74,6 +74,26 @@ class ProfileInput(BaseModel):
     orcid: str = Field("", max_length=19)
 
 
+class PasswordChange(BaseModel):
+    """A signed-in user's current password and the one to change to."""
+
+    current: str
+    new: str = Field(max_length=200)
+
+
+class PasswordReset(BaseModel):
+    """The token from a reset link and the new password."""
+
+    token: str
+    password: str = Field(max_length=200)
+
+
+class ResetRequest(BaseModel):
+    """The account an admin is creating a reset link for."""
+
+    email: str
+
+
 class Effect(BaseModel):
     """An effect size estimate with an optional 95% confidence interval."""
 
@@ -346,6 +366,18 @@ def update_me(body: ProfileInput, user: SignedIn, db: Db) -> dict:
     return accounts.update_profile(db, user["id"], **body.model_dump())
 
 
+@api.post("/auth/password", status_code=204)
+def change_my_password(body: PasswordChange, user: SignedIn, db: Db) -> None:
+    """Change the signed-in account's password."""
+    accounts.change_password(db, user["id"], body.current, body.new)
+
+
+@api.post("/auth/reset")
+def reset_my_password(body: PasswordReset, response: Response, db: Db) -> dict:
+    """Choose a new password with a reset link's token, then log in."""
+    return log_in(response, db, accounts.reset_password(db, body.token, body.password))
+
+
 # ---------- public reading ----------
 
 
@@ -476,6 +508,15 @@ def review_list(
         owner = accounts.get_user(db, row["owner_id"]) if row["owner_id"] else None
         studies.append({**to_site(db, row), "depositor": owner["email"] if owner else ""})
     return studies
+
+
+@api.post("/admin/password-resets", status_code=201)
+def create_reset_link(body: ResetRequest, admin: Admin, db: Db) -> dict:
+    """Create a one-time reset link for an account, for the admin to send to its owner."""
+    token = accounts.create_reset_token(db, body.email)
+    if token is None:
+        raise HTTPException(404, "No account uses that email.")
+    return {"path": f"/reset-password?token={token}", "hours": accounts.RESET_HOURS}
 
 
 @api.post("/admin/records/{record_id}/approve")

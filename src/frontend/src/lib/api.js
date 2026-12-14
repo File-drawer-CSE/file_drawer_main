@@ -45,6 +45,8 @@ export const signUp = (form) => request('/auth/signup', { method: 'POST', body: 
 export const logIn = (email, password) => request('/auth/login', { method: 'POST', body: { email, password } });
 export const logOut = () => request('/auth/logout', { method: 'POST' });
 export const updateMe = (changes) => request('/auth/me', { method: 'PATCH', body: changes });
+export const changePassword = (current, next) => request('/auth/password', { method: 'POST', body: { current, new: next } });
+export const resetPassword = (token, password) => request('/auth/reset', { method: 'POST', body: { token, password } });
 
 // ---------- searching and reading ----------
 
@@ -124,6 +126,8 @@ export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 export const listForAdmin = (status) => request(`/admin/records?status=${status}`);
 export const approveRecord = (id) => request(`/admin/records/${id}/approve`, { method: 'POST' });
 export const rejectRecord = (id, note) => request(`/admin/records/${id}/reject`, { method: 'POST', body: { note } });
+/** Returns { path, hours }: a one-time reset link (a path on this site) and how long it lasts. */
+export const createResetLink = (email) => request('/admin/password-resets', { method: 'POST', body: { email } });
 
 // ---------- downloads made in the browser ----------
 

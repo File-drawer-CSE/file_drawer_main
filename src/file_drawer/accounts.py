@@ -7,6 +7,10 @@ same approach as ``tests/test_account_auth_manager.py``).
 Logging in creates a session: a long random token that the browser keeps in a
 cookie. Only a SHA-256 hash of the token is stored, so a leaked database cannot
 be used to log in as anyone.
+
+Forgotten passwords are reset with a one-time link that an admin creates and
+sends to the researcher (the site does not send email). Reset tokens are stored
+hashed, like sessions, and expire after :data:`RESET_HOURS`.
 """
 
 import hashlib
@@ -17,6 +21,7 @@ import sqlite3
 ITERATIONS = 600_000  # OWASP's recommended minimum for PBKDF2-SHA256
 MIN_PASSWORD_LENGTH = 8  # matches the website's sign-up form
 SESSION_DAYS = 30
+RESET_HOURS = 1
 
 
 def hash_password(password: str, salt: str, iterations: int) -> str:
@@ -78,11 +83,8 @@ def create_user(
     -----
     Side effect: inserts and commits a row in ``users``.
     """
-    if len(password) < MIN_PASSWORD_LENGTH:
-        raise ValueError(f"Use at least {MIN_PASSWORD_LENGTH} characters for the password.")
     if not name.strip():
         raise ValueError("Enter your name.")
-    salt = secrets.token_hex(16)
     try:
         with db:
             cursor = db.execute(
@@ -94,9 +96,7 @@ def create_user(
                     name.strip(),
                     affiliation.strip(),
                     orcid.strip(),
-                    hash_password(password, salt, ITERATIONS),
-                    salt,
-                    ITERATIONS,
+                    *_password_columns(password),
                 ),
             )
     except sqlite3.IntegrityError as error:
@@ -281,6 +281,108 @@ def end_session(db: sqlite3.Connection, token: str) -> None:
         db.execute("DELETE FROM sessions WHERE token_hash = ?", (_token_hash(token),))
 
 
+def change_password(db: sqlite3.Connection, user_id: int, current: str, new: str) -> None:
+    """Change a signed-in user's password after checking their current one.
+
+    Parameters
+    ----------
+    db : sqlite3.Connection
+        Open database.
+    user_id : int
+        The account to change.
+    current : str
+        The password the user has now.
+    new : str
+        The password to change to.
+
+    Raises
+    ------
+    ValueError
+        If ``current`` is wrong or ``new`` is too short.
+
+    Notes
+    -----
+    Side effect: updates and commits the account's password hash.
+    """
+    email = get_user(db, user_id)["email"]
+    if authenticate(db, email, current) is None:
+        raise ValueError("Your current password is not right.")
+    _set_password(db, user_id, new)
+
+
+def create_reset_token(db: sqlite3.Connection, email: str) -> str | None:
+    """Create a one-time password reset token for an account.
+
+    Parameters
+    ----------
+    db : sqlite3.Connection
+        Open database.
+    email : str
+        The account's email.
+
+    Returns
+    -------
+    str or None
+        The token to put in the reset link, or None if no account uses that email.
+
+    Notes
+    -----
+    Side effect: stores a hash of the token, valid for :data:`RESET_HOURS` hours.
+    """
+    row = db.execute("SELECT id FROM users WHERE email = ?", (email.strip(),)).fetchone()
+    if row is None:
+        return None
+    token = secrets.token_urlsafe(32)
+    with db:
+        db.execute(
+            "INSERT INTO password_resets VALUES (?, ?, datetime('now', ?))",
+            (_token_hash(token), row["id"], f"+{RESET_HOURS} hours"),
+        )
+    return token
+
+
+def reset_password(db: sqlite3.Connection, token: str, new: str) -> dict:
+    """Choose a new password using a reset token.
+
+    Parameters
+    ----------
+    db : sqlite3.Connection
+        Open database.
+    token : str
+        The token from the reset link.
+    new : str
+        The new password.
+
+    Returns
+    -------
+    dict
+        The account whose password was reset.
+
+    Raises
+    ------
+    ValueError
+        If the token is unknown, used or expired, or the password is too short.
+
+    Notes
+    -----
+    Side effects: changes the password, deletes every reset token for the account
+    (so the link works once) and ends all of its sessions (logging it out everywhere).
+    """
+    row = db.execute(
+        "SELECT user_id FROM password_resets WHERE token_hash = ? AND expires_at > datetime('now')",
+        (_token_hash(token),),
+    ).fetchone()
+    if row is None:
+        raise ValueError(
+            "This reset link has expired or was already used. Ask an admin for a new one."
+        )
+    _set_password(db, row["user_id"], new)
+    with db:
+        db.execute("DELETE FROM password_resets WHERE user_id = ?", (row["user_id"],))
+        db.execute("DELETE FROM sessions WHERE user_id = ?", (row["user_id"],))
+    return get_user(db, row["user_id"])
+
+
 def list_admins(db: sqlite3.Connection) -> list[str]:
     """Return the emails of every admin account, sorted alphabetically."""
     return [row["email"] for row in db.execute("SELECT email FROM users WHERE is_admin ORDER BY 1")]
@@ -309,6 +411,39 @@ def public_user(row: sqlite3.Row) -> dict:
         "isAdmin": bool(row["is_admin"]),
         "joined": row["created_at"][:10],
     }
+
+
+def _password_columns(password: str) -> tuple[str, str, int]:
+    """Check a new password and return its hash, salt and iteration count.
+
+    Parameters
+    ----------
+    password : str
+        The plain-text password.
+
+    Returns
+    -------
+    tuple of (str, str, int)
+        Values for the ``password_hash``, ``salt`` and ``iterations`` columns.
+
+    Raises
+    ------
+    ValueError
+        If the password is shorter than :data:`MIN_PASSWORD_LENGTH`.
+    """
+    if len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError(f"Use at least {MIN_PASSWORD_LENGTH} characters for the password.")
+    salt = secrets.token_hex(16)
+    return hash_password(password, salt, ITERATIONS), salt, ITERATIONS
+
+
+def _set_password(db: sqlite3.Connection, user_id: int, password: str) -> None:
+    """Store a new password for an account (commits the change)."""
+    with db:
+        db.execute(
+            "UPDATE users SET password_hash = ?, salt = ?, iterations = ? WHERE id = ?",
+            (*_password_columns(password), user_id),
+        )
 
 
 def _token_hash(token: str) -> str:

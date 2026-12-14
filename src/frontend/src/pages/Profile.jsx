@@ -6,7 +6,7 @@ import Icon from '../components/Icon';
 import { RecordTags } from '../components/OutcomeTag';
 import StatsStrip from '../components/StatsStrip';
 import { useAuth } from '../lib/auth';
-import { deleteDeposit, listMyRecords } from '../lib/api';
+import { changePassword, deleteDeposit, listMyRecords } from '../lib/api';
 import { filesSummary, formatDate } from '../lib/format';
 import Field from './Field';
 import { ORCID_RE } from './Signup';
@@ -112,6 +112,43 @@ function Settings({ user, updateProfile }) {
   );
 }
 
+function ChangePassword() {
+  const [form, setForm] = useState({ current: '', next: '' });
+  const [error, setError] = useState('');
+  const [saved, setSaved] = useState(false);
+  const set = (k) => (e) => {
+    setSaved(false);
+    setForm({ ...form, [k]: e.target.value });
+  };
+  async function submit(e) {
+    e.preventDefault();
+    setError('');
+    if (form.next.length < 8) return setError('Use at least 8 characters for the new password.');
+    try {
+      await changePassword(form.current, form.next);
+      setForm({ current: '', next: '' });
+      setSaved(true);
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+  return (
+    <form className="settings" onSubmit={submit} noValidate>
+      <h2 className="heading-3">Change password</h2>
+      <Field id="pw-current" label="Current password">
+        {(a) => <input {...a} type="password" autoComplete="current-password" value={form.current} onChange={set('current')} />}
+      </Field>
+      <Field id="pw-new" label="New password" hint="At least 8 characters." error={error}>
+        {(a) => <input {...a} type="password" autoComplete="new-password" value={form.next} onChange={set('next')} />}
+      </Field>
+      <div className="fd-row">
+        <button type="submit" className="fd-btn fd-btn-secondary">Change password</button>
+        <span role="status" className="saved">{saved ? 'Password changed.' : ''}</span>
+      </div>
+    </form>
+  );
+}
+
 export default function Profile() {
   useTitle('My drawer');
   const { user, updateProfile } = useAuth();
@@ -180,7 +217,10 @@ export default function Profile() {
 
         <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="tab-panel">
           {tab === 'settings' ? (
-            <Settings user={user} updateProfile={updateProfile} />
+            <>
+              <Settings user={user} updateProfile={updateProfile} />
+              <ChangePassword />
+            </>
           ) : mine === null ? (
             <p>Loading…</p>
           ) : shown.length === 0 ? (

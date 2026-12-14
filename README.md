@@ -188,6 +188,8 @@ file-drawer-admin make-admin you@uw.edu     # also: remove-admin, list-admins
 
 Admins can approve or return submissions, and edit or delete any study.
 
+**Forgotten passwords.** The site doesn't send email, so a researcher who forgets their password asks an admin. The admin creates a one-time reset link (valid for an hour) under **Password reset link** on the Admin page, or with `file-drawer-admin reset-link their@uw.edu --site https://<your-site>`, and sends it to them. Signed-in researchers can change their password under **Account settings**.
+
 ## Deploying
 
 The public site runs on [Render](https://render.com) as one web service that serves both the website and the API, built from the [`Dockerfile`](Dockerfile). Its database and uploaded files are kept on a 1 GB persistent disk, so they survive restarts and redeploys. A disk needs a paid Render plan; check Render's current pricing. All settings are in [`render.yaml`](render.yaml).

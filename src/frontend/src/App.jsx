@@ -13,6 +13,7 @@ import Deposit from './pages/Deposit';
 import About from './pages/About';
 import Admin from './pages/Admin';
 import NotFound from './pages/NotFound';
+import { ForgotPassword, ResetPassword } from './pages/Password';
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -35,6 +36,8 @@ export default function App() {
           <Route path="/record/:id" element={<Record />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/profile" element={<RequireAuth><Profile /></RequireAuth>} />
           <Route path="/deposit" element={<RequireAuth><Deposit /></RequireAuth>} />
           <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
