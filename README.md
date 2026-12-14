@@ -93,7 +93,7 @@ add_record(
     outcome="null",
 )
 
-# testing that a record is made 
+# testing that a record is made
 for study in search_records(db, q="charitable donations"):
     print(study["title"], "|", study["domain"], "|", study["outcome"])
 ```
