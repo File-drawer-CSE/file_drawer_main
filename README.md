@@ -249,6 +249,14 @@ We used generative AI tools during development as described below. A team member
 - TODO: other tools such as GitHub Copilot or ChatGPT, and what they were used for
 - TODO: say whether any code in `src/` or `test/` was AI-generated and how it was verified
 
+- **ChatGPT (OpenAI)** helped with:
+  - Brainstorming and refining user stories, use cases, and candidate software components
+  - Identifying and comparing candidate technologies for the search and filter engine
+  - Providing guidance on GitHub workflows, environment setup, and troubleshooting
+  - Drafting, organizing, and reviewing the final project presentation
+  - Providing guidance on verifying software functionality and reproducibility through a fresh installation and an end-to-end demonstration
+  - Abhi Sidhu reviewed and revised AI-generated content before incorporating it into the project and independently performed the fresh-installation verification and end-to-end software demonstration.
+
 ## Acknowledgments
 
 Built for CSE 583 (Software Development for Data Scientists) at the University of Washington, Autumn 2026.
