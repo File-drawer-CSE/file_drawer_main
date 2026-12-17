@@ -1,0 +1,8 @@
+# Keep the image small and free of local data and secrets.
+.git
+data
+**/node_modules
+**/dist
+**/.env*
+**/__pycache__
+.venv

@@ -474,10 +474,8 @@ grounded in the stated user needs, while several **operational
 workflows** are proposed sequences that the group should validate and
 refine.
 
-Pay particular attention to **UC-02, UC-04, UC-08, UC-13, and UC-14**.
-These describe important system-wide qualities or responsibilities, but
-they may need to be broken down into more specific use cases or
-documented separately as functional and nonfunctional requirements.
+Pay particular attention to **UC-01, UC-02, UC-03, UC-05, and UC-06**.
+These describe important system-wide qualities or responsibilities.
 
 This structure should help the group discuss each use case consistently,
 identify missing requirements, and decide which interactions belong in

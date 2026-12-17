@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+.env
+
+# The site's database and uploaded files (FILE_DRAWER_DATA)
+data/
+
+# Local SQLite databases
+*.db
+*.db-shm
+*.db-wal
+
+# OS files
+.DS_Store
+# Frontend
+node_modules/
+src/frontend/dist/
