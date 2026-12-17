@@ -1,7 +1,6 @@
 <!--
   TEAM TODOs before Dec 18. Search this file for "TODO" and delete this comment when finished.
   1. Fill in the AI disclosure, and check your row in the team table.
-  2. Add the final presentation PDF to design/.
 -->
 
 <p align="center">
