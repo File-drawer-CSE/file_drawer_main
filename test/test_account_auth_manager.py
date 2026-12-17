@@ -24,9 +24,7 @@ def test_smoke():
         "SuzzalloAndAllenLibraries1926", iterations=500
     )
 
-    assert verify_password_pbkdf2(
-        "SuzzalloAndAllenLibraries1926", salt, pw_hash, iterations
-    )
+    assert verify_password_pbkdf2("SuzzalloAndAllenLibraries1926", salt, pw_hash, iterations)
 
 
 test_smoke()
