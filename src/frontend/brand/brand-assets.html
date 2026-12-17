@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brand assets · The File Drawer</title>
+<link rel="icon" href="logos/file-drawer-favicon-256.png">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/components.css">
+<style>
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 var(--space-6); }
+  .hero { background: var(--surface-inverse); color: var(--ink-inverse); }
+  .hero .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); align-items: end; padding-top: var(--space-16); padding-bottom: var(--space-12); }
+  .hero .eyebrow { color: var(--ink-inverse-muted); margin: 0 0 var(--space-3); }
+  .hero h1 { margin: 0; color: var(--ink-inverse); }
+  .hero p.lead { color: var(--ink-inverse-muted); max-width: 46ch; margin: var(--space-4) 0 0; }
+  .hero svg { width: 100%; height: auto; display: block; }
+  .hero .navy { fill: #6fb3e0; } .hero .teal { fill: #0d9082; } .hero .deep { fill: #e6eef4; } .hero .slate { fill: #a9bccb; } .hero .cut { fill: var(--surface-inverse); }
+  .topbar { display: flex; justify-content: space-between; align-items: center; padding: var(--space-4) 0; }
+  .topbar img { height: 48px; display: block; }
+  .toggle { font: inherit; font-size: 14px; font-weight: 700; color: var(--ink-inverse); background: transparent; border: 1px solid var(--ink-inverse-muted); border-radius: var(--radius-md); padding: 6px var(--space-3); cursor: pointer; }
+  nav.toc { position: sticky; top: 0; z-index: 2; background: var(--surface); border-bottom: 1px solid var(--line); }
+  nav.toc .wrap { display: flex; gap: var(--space-6); overflow-x: auto; }
+  nav.toc a { font-size: 14px; font-weight: 700; color: var(--ink-muted); text-decoration: none; padding: var(--space-3) 0; white-space: nowrap; }
+  nav.toc a:hover { color: var(--navy); }
+  section { padding: var(--space-12) 0; border-bottom: 1px solid var(--line); }
+  section:nth-of-type(even) { background: var(--surface-sunken); }
+  section h2 { margin: var(--space-2) 0 var(--space-3); }
+  section .intro { color: var(--ink-muted); max-width: 70ch; margin: 0 0 var(--space-8); }
+  code { font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted); }
+  .grid { display: grid; gap: var(--space-4); }
+  .lgs { grid-template-columns: repeat(3, 1fr); }
+  .lg { margin: 0; border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; background: var(--surface-raised); }
+  .lg div { height: 200px; display: grid; place-items: center; padding: var(--space-6); background: #ffffff; }
+  .lg-dark div { background: #0c3a58; }
+  .lg img { max-height: 152px; max-width: 100%; width: auto; height: auto; object-fit: contain; }
+  .lg figcaption { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-3) var(--space-4); font-size: 14px; border-top: 1px solid var(--line); }
+  .lg figcaption a { font-family: var(--font-mono); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sws { grid-template-columns: repeat(2, 1fr); }
+  .sw { display: flex; gap: var(--space-4); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface-raised); }
+  .chip { display: flex; flex: none; width: 88px; height: 64px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--line); }
+  .chip span { flex: 1; }
+  .sw-t b { display: block; font-size: 15px; }
+  .sw-t p { margin: 2px 0 0; font-size: 13px; line-height: 19px; color: var(--ink-muted); }
+  .note { font-size: 14px; color: var(--ink-muted); margin-top: var(--space-4); }
+  .ty { display: grid; grid-template-columns: 200px 1fr; gap: var(--space-6); align-items: baseline; padding: var(--space-4) 0; border-top: 1px solid var(--line); }
+  .ty-meta b { display: block; font-size: 14px; }
+  .sp { display: grid; grid-template-columns: 160px 1fr; align-items: center; gap: var(--space-4); padding: 6px 0; }
+  .sp span { display: block; height: 16px; background: var(--teal); border-radius: 2px; }
+  .rds { display: flex; gap: var(--space-8); flex-wrap: wrap; margin-top: var(--space-8); }
+  .rd { display: flex; flex-direction: column; gap: var(--space-2); align-items: center; }
+  .rd span { width: 88px; height: 64px; background: var(--navy-soft); border: 2px solid var(--navy); }
+  .cm { border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); margin-bottom: var(--space-6); overflow: hidden; }
+  .cm-h { display: flex; justify-content: space-between; align-items: center; padding: var(--space-3) var(--space-6); border-bottom: 1px solid var(--line); background: var(--surface-raised); }
+  .cm-h h3 { margin: 0; } .cm-h a { font-size: 14px; font-weight: 700; }
+  .cm-demo { overflow-x: auto; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8); }
+  .cols ul { margin: 0; padding-left: 1.2em; } .cols li { margin-bottom: var(--space-2); }
+  .do { color: var(--teal-strong); } .dont { color: var(--ink-muted); }
+  footer { background: var(--surface-inverse); color: var(--ink-inverse-muted); padding: var(--space-8) 0; font-size: 14px; }
+  footer a { color: var(--ink-inverse); }
+  @media (max-width: 800px) { .hero .wrap, .cols, .sws, .lgs { grid-template-columns: 1fr; } .ty { grid-template-columns: 1fr; gap: var(--space-2); } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap topbar" style="padding-top:var(--space-4);padding-bottom:0;display:flex"><img src="logos/file-drawer-mark-reversed.png" alt="The File Drawer"><button class="toggle" id="theme" type="button">Dark theme</button></div>
+  <div class="wrap">
+    <div><p class="eyebrow">Brand assets</p><h1 class="display">The File Drawer</h1><p class="lead">Logos, colors, type and interface components for the null results repository. Everything here is in this folder, ready to use in the site.</p></div>
+    <div aria-hidden="true"><svg viewBox="0 0 480 300" width="480" height="300">
+<rect class="navy blk" x="16" y="-12" width="144" height="264" rx="12"/>
+<rect class="slate blk" x="176" y="56" width="64" height="24" rx="12"/>
+<rect class="teal blk" x="176" y="96" width="112" height="156" rx="12"/>
+<rect class="deep blk" x="304" y="40" width="192" height="212" rx="12"/>
+<rect class="cut dash" x="40" y="132" width="40" height="8" rx="4"/><circle class="cut" cx="96" cy="136" r="4"/><rect class="cut dash" x="112" y="132" width="24" height="8" rx="4"/>
+<rect class="cut dash" x="40" y="164" width="24" height="8" rx="4"/><rect class="cut dash" x="80" y="164" width="56" height="8" rx="4"/>
+<circle class="cut" cx="44" cy="200" r="4"/><rect class="cut dash" x="60" y="196" width="32" height="8" rx="4"/><circle class="cut" cx="108" cy="200" r="4"/><circle class="cut" cx="128" cy="200" r="4"/>
+<rect class="cut dash" x="40" y="228" width="64" height="8" rx="4"/>
+<rect class="cut dash" x="328" y="196" width="56" height="8" rx="4"/><circle class="cut" cx="400" cy="200" r="4"/><rect class="cut dash" x="416" y="196" width="40" height="8" rx="4"/>
+<rect class="cut dash" x="328" y="224" width="24" height="8" rx="4"/><rect class="cut dash" x="368" y="224" width="72" height="8" rx="4"/>
+</svg></div>
+  </div>
+</header>
+<nav class="toc" aria-label="Sections"><div class="wrap"><a href="#logo">Logo</a><a href="#color">Color</a><a href="#type">Typography</a><a href="#space">Spacing</a><a href="#components">Components</a><a href="#voice">Voice</a><a href="#use">Using these files</a></div></nav>
+<main>
+<section id="logo"><div class="wrap">
+  <p class="eyebrow">01 · Logo</p><h2 class="heading-2">Logo</h2>
+  <p class="intro">A shield around an open file drawer, with an ∅ folder for the null result, rising teal arrows for sharing, and data lines. Use the supplied files as they are; don't redraw or recolor them. Use the reversed versions on navy or in dark theme. Leave clear space of at least the ∅ folder's height on every side. Minimum sizes: 32px tall for the mark, 160px wide for the lockup.</p>
+  <div class="grid lgs"><figure class="lg lg-light"><div><img src="logos/file-drawer-lockup-transparent.png" alt="Lockup"></div><figcaption><b>Lockup</b><a href="logos/file-drawer-lockup-transparent.png" download>file-drawer-lockup-transparent.png</a></figcaption></figure><figure class="lg lg-dark"><div><img src="logos/file-drawer-lockup-reversed.png" alt="Lockup, reversed"></div><figcaption><b>Lockup, reversed</b><a href="logos/file-drawer-lockup-reversed.png" download>file-drawer-lockup-reversed.png</a></figcaption></figure><figure class="lg lg-light"><div><img src="logos/file-drawer-mark-transparent.png" alt="Mark"></div><figcaption><b>Mark</b><a href="logos/file-drawer-mark-transparent.png" download>file-drawer-mark-transparent.png</a></figcaption></figure><figure class="lg lg-dark"><div><img src="logos/file-drawer-mark-reversed.png" alt="Mark, reversed"></div><figcaption><b>Mark, reversed</b><a href="logos/file-drawer-mark-reversed.png" download>file-drawer-mark-reversed.png</a></figcaption></figure><figure class="lg lg-light"><div><img src="logos/file-drawer-wordmark-transparent.png" alt="Wordmark"></div><figcaption><b>Wordmark</b><a href="logos/file-drawer-wordmark-transparent.png" download>file-drawer-wordmark-transparent.png</a></figcaption></figure><figure class="lg lg-light"><div><img src="logos/file-drawer-favicon-256.png" alt="Favicon source"></div><figcaption><b>Favicon source</b><a href="logos/file-drawer-favicon-256.png" download>file-drawer-favicon-256.png</a></figcaption></figure></div>
+</div></section>
+<section id="color"><div class="wrap">
+  <p class="eyebrow">02 · Color</p><h2 class="heading-2">Color</h2>
+  <p class="intro">Navy <code>#145580</code> and teal <code>#0d9082</code> come straight from the logo. Navy is for finding and reading; teal is for contributing. Each chip shows the light value on the left and the dark value on the right. Every text pairing meets WCAG AA in both themes.</p>
+  <div class="grid sws"><div class="sw"><div class="chip"><span style="background:#ffffff"></span><span style="background:#0b1c28"></span></div><div class="sw-t"><b>surface</b><code>#ffffff · #0b1c28</code><p>Page background. Most of the site sits on this.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#f3f6f8"></span><span style="background:#081621"></span></div><div class="sw-t"><b>surface-sunken</b><code>#f3f6f8 · #081621</code><p>Alternating page bands, the filter sidebar, code and citation wells.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#ffffff"></span><span style="background:#112737"></span></div><div class="sw-t"><b>surface-raised</b><code>#ffffff · #112737</code><p>Record cards, menus and dialogs. In light it relies on a line border, not a shadow.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#0c3a58"></span><span style="background:#061520"></span></div><div class="sw-t"><b>surface-inverse</b><code>#0c3a58 · #061520</code><p>Hero band, footer and the deposit call-to-action band. Use the reversed logo on it.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#dde5eb"></span><span style="background:#1f3a4f"></span></div><div class="sw-t"><b>line</b><code>#dde5eb · #1f3a4f</code><p>Hairline dividers and card borders. Decorative only; never the only boundary of a control.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#7d8b97"></span><span style="background:#5a7c96"></span></div><div class="sw-t"><b>line-strong</b><code>#7d8b97 · #5a7c96</code><p>Input, select and checkbox borders (3.5:1 on surface in light, 3.9:1 in dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#0f2a3d"></span><span style="background:#e6eef4"></span></div><div class="sw-t"><b>ink</b><code>#0f2a3d · #e6eef4</code><p>Body text and headings on surface, surface-sunken and surface-raised (13:1+ in both themes).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#556370"></span><span style="background:#9db0bf"></span></div><div class="sw-t"><b>ink-muted</b><code>#556370 · #9db0bf</code><p>Metadata, author lists, helper text on surface, surface-sunken and surface-raised (5.7:1+ light, 6.9:1+ dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#ffffff"></span><span style="background:#ffffff"></span></div><div class="sw-t"><b>ink-inverse</b><code>#ffffff · #ffffff</code><p>Text and headings on surface-inverse.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#a9bccb"></span><span style="background:#a9bccb"></span></div><div class="sw-t"><b>ink-inverse-muted</b><code>#a9bccb · #a9bccb</code><p>Secondary text on surface-inverse (6.1:1 light, 9.5:1 dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#145580"></span><span style="background:#6fb3e0"></span></div><div class="sw-t"><b>navy</b><code>#145580 · #6fb3e0</code><p>The logo&#x27;s navy. Primary brand colour: links, primary buttons, active nav, the shield outline. Text on surface and surface-sunken (7.3:1+ light, 6.7:1+ dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#ffffff"></span><span style="background:#061722"></span></div><div class="sw-t"><b>on-navy</b><code>#ffffff · #061722</code><p>Text and icons on a navy fill (8:1 both themes).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#e7eff5"></span><span style="background:#16344a"></span></div><div class="sw-t"><b>navy-soft</b><code>#e7eff5 · #16344a</code><p>Tint for the &#x27;Null result&#x27; tag, selected filter rows and hover on quiet buttons.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#145580"></span><span style="background:#a9d2ee"></span></div><div class="sw-t"><b>navy-soft-ink</b><code>#145580 · #a9d2ee</code><p>Text on navy-soft (6.8:1 light, 8.1:1 dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#0d9082"></span><span style="background:#3cc4b2"></span></div><div class="sw-t"><b>teal</b><code>#0d9082 · #3cc4b2</code><p>The logo&#x27;s teal, exact. Graphics, icons, data marks and the upward &#x27;deposit&#x27; arrows. Not for body-size text on white in light (3.9:1): use teal-strong.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#0a7a6e"></span><span style="background:#3cc4b2"></span></div><div class="sw-t"><b>teal-strong</b><code>#0a7a6e · #3cc4b2</code><p>Deposit / contribute buttons and teal text on surface and surface-sunken (4.8:1+ light, 7.1:1+ dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#ffffff"></span><span style="background:#04201c"></span></div><div class="sw-t"><b>on-teal</b><code>#ffffff · #04201c</code><p>Text on a teal-strong fill (5.2:1 light, 7.9:1 dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#e3f4f1"></span><span style="background:#123a38"></span></div><div class="sw-t"><b>teal-soft</b><code>#e3f4f1 · #123a38</code><p>Tint for &#x27;Open data&#x27; and &#x27;Replication&#x27; tags and the success confirmation after a deposit.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#0a6b61"></span><span style="background:#7fd8ca"></span></div><div class="sw-t"><b>teal-soft-ink</b><code>#0a6b61 · #7fd8ca</code><p>Text on teal-soft (5.6:1 light, 7.5:1 dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#6d6e70"></span><span style="background:#9fa3a8"></span></div><div class="sw-t"><b>slate</b><code>#6d6e70 · #9fa3a8</code><p>The wordmark&#x27;s tagline grey. Tracked-caps eyebrows on surface only (5.1:1 light, 6.8:1 dark); not a general text colour.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#fbf1dc"></span><span style="background:#3a2c10"></span></div><div class="sw-t"><b>amber-soft</b><code>#fbf1dc · #3a2c10</code><p>Tint for caution tags: &#x27;Inconclusive&#x27;, &#x27;Underpowered&#x27;.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#8a5a00"></span><span style="background:#f2c46b"></span></div><div class="sw-t"><b>amber-ink</b><code>#8a5a00 · #f2c46b</code><p>Text on amber-soft (5.3:1 light, 8.3:1 dark).</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#b3261e"></span><span style="background:#ff8a80"></span></div><div class="sw-t"><b>danger</b><code>#b3261e · #ff8a80</code><p>Form validation errors only, always with a message. Never to describe a null result.</p></div></div>
+<div class="sw"><div class="chip"><span style="background:#0a7a6e"></span><span style="background:#3cc4b2"></span></div><div class="sw-t"><b>focus</b><code>#0a7a6e · #3cc4b2</code><p>Keyboard focus ring: 2px solid, 2px offset. 4.8:1+ on every light surface, 7:1+ on dark.</p></div></div>
+</div>
+</div></section>
+<section id="type"><div class="wrap">
+  <p class="eyebrow">03 · Typography</p><h2 class="heading-2">Typography</h2>
+  <p class="intro">Lato, the wordmark's typeface, is used for everything. IBM Plex Mono is used for DOIs, IDs and statistics, so numbers line up. Each style is a CSS class in <code>css/tokens.css</code>.</p>
+  <div class="ty"><div class="ty-meta"><b>display</b><code>52px / 58px · 700</code></div><div class="display">Every study deserves a record.</div></div>
+<div class="ty"><div class="ty-meta"><b>heading-1</b><code>34px / 42px · 700</code></div><div class="heading-1">Does priming money reduce prosocial giving?</div></div>
+<div class="ty"><div class="ty-meta"><b>heading-2</b><code>24px / 32px · 700</code></div><div class="heading-2">Methods and analysis</div></div>
+<div class="ty"><div class="ty-meta"><b>heading-3</b><code>19px / 26px · 700</code></div><div class="heading-3">Moral licensing after charitable recall</div></div>
+<div class="ty"><div class="ty-meta"><b>body</b><code>16px / 26px · 400</code></div><div class="body">We preregistered a direct replication and found no reliable difference between conditions.</div></div>
+<div class="ty"><div class="ty-meta"><b>body-small</b><code>14px / 22px · 400</code></div><div class="body-small">Schneider, M. J., Kaiser, C. · Social psychology</div></div>
+<div class="ty"><div class="ty-meta"><b>eyebrow</b><code>13px / 18px · 400</code></div><div class="eyebrow">NULL RESULTS REPOSITORY</div></div>
+<div class="ty"><div class="ty-meta"><b>label</b><code>13px / 18px · 700</code></div><div class="label">Outcome</div></div>
+<div class="ty"><div class="ty-meta"><b>mono</b><code>13px / 20px · 400</code></div><div class="mono">doi:10.5072/FD.2026.0412</div></div>
+<div class="ty"><div class="ty-meta"><b>mono-stat</b><code>15px / 22px · 500</code></div><div class="mono-stat">d = 0.04 [−0.15, 0.23]</div></div>
+
+</div></section>
+<section id="space"><div class="wrap">
+  <p class="eyebrow">04 · Spacing &amp; shape</p><h2 class="heading-2">Spacing and radius</h2>
+  <p class="intro">A 4px base unit. Cards are flat with a hairline border; they get a soft shadow only on hover.</p>
+  <div class="sp"><code>space-1 · 4px</code><span style="width:4px"></span></div><div class="sp"><code>space-2 · 8px</code><span style="width:8px"></span></div><div class="sp"><code>space-3 · 12px</code><span style="width:12px"></span></div><div class="sp"><code>space-4 · 16px</code><span style="width:16px"></span></div><div class="sp"><code>space-6 · 24px</code><span style="width:24px"></span></div><div class="sp"><code>space-8 · 32px</code><span style="width:32px"></span></div><div class="sp"><code>space-12 · 48px</code><span style="width:48px"></span></div><div class="sp"><code>space-16 · 64px</code><span style="width:64px"></span></div>
+  <div class="rds"><div class="rd"><span style="border-radius:4px"></span><code>radius-sm · 4px</code></div><div class="rd"><span style="border-radius:8px"></span><code>radius-md · 8px</code></div><div class="rd"><span style="border-radius:12px"></span><code>radius-lg · 12px</code></div><div class="rd"><span style="border-radius:999px"></span><code>radius-pill · 999px</code></div></div>
+</div></section>
+<section id="components"><div class="wrap">
+  <p class="eyebrow">05 · Components</p><h2 class="heading-2">Components</h2>
+  <p class="intro">Plain HTML and CSS using the <code>fd-</code> classes in <code>css/components.css</code>, so they work in any framework. Names and DOIs in the examples are placeholders.</p>
+  <div class="cm"><div class="cm-h"><h3 class="heading-3">Site header</h3><a href="components/SiteHeader.md">Guidelines</a></div><div class="cm-demo"><div class="fd-pad" style="padding:var(--space-4)">
+<header class="fd-header">
+  <a class="fd-brand" href="#" aria-label="The File Drawer home">
+    <img class="fd-logo-light" src="logos/file-drawer-mark-transparent.png" alt="">
+    <img class="fd-logo-dark" src="logos/file-drawer-mark-reversed.png" alt="">
+    <span class="fd-brand-text"><span class="fd-brand-name">The File Drawer</span><span class="fd-brand-tag">Null results repository</span></span>
+  </a>
+  <nav class="fd-nav" aria-label="Main">
+    <a href="#" aria-current="page">Browse</a><a href="#">Collections</a><a href="#">How it works</a><a href="#">About</a>
+  </nav>
+  <div class="fd-row"><a class="fd-btn fd-btn-quiet" href="#">Log in</a><a class="fd-btn fd-btn-deposit" href="#"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Deposit a study</a></div>
+</header></div></div></div><div class="cm"><div class="cm-h"><h3 class="heading-3">Search bar</h3><a href="components/SearchBar.md">Guidelines</a></div><div class="cm-demo"><div class="fd-pad">
+<form class="fd-search" role="search" onsubmit="return false">
+  <select aria-label="Search in"><option>All fields</option><option>Hypothesis</option><option>Title</option><option>Author</option><option>DOI</option></select>
+  <label><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span class="fd-sr">Search null results</span><input type="search" placeholder="Search by hypothesis, effect, measure or author"></label>
+  <button class="fd-btn fd-btn-primary">Search</button>
+</form>
+<div class="fd-chips"><span class="fd-eyebrow" style="margin-right:4px">Try</span><button class="fd-chip" aria-pressed="true">Ego depletion</button><button class="fd-chip" aria-pressed="false">Priming</button><button class="fd-chip" aria-pressed="false">Affective polarization</button><button class="fd-chip" aria-pressed="false">Growth mindset</button></div>
+</div></div></div><div class="cm"><div class="cm-h"><h3 class="heading-3">Record card</h3><a href="components/RecordCard.md">Guidelines</a></div><div class="cm-demo"><div class="fd-pad">
+<article class="fd-card">
+  <div class="fd-card-top"><span class="fd-tag fd-tag-null"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M6 18 18 6"/></svg>Null result</span><span class="fd-tag fd-tag-outline">Preregistered</span><span class="fd-tag fd-tag-open">Open data</span><span class="fd-card-date">Deposited Nov 18, 2026</span></div>
+  <h3><a href="#">Recalling past charitable acts does not reduce subsequent donations</a></h3>
+  <p class="fd-card-authors">Example Author, A. · Example Author, B. · Social psychology · Experiment</p>
+  <p class="fd-card-hyp"><b>TESTED</b>Moral licensing: recalling a past good deed lowers willingness to donate.</p>
+  <div class="fd-stats"><div class="fd-stat"><span>Sample</span><b>N = 412</b></div><div class="fd-stat"><span>Effect</span><b>d = 0.04 [−0.15, 0.23]</b></div><div class="fd-stat"><span>Power (d = 0.30)</span><b>0.92</b></div></div>
+  <div class="fd-card-foot"><span class="fd-doi">doi:10.5072/FD.2026.0412</span><span>3 files · 2.4 MB</span><button class="fd-btn fd-btn-secondary fd-btn-sm" style="margin-left:auto"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Cite</button></div>
+</article></div></div></div><div class="cm"><div class="cm-h"><h3 class="heading-3">Outcome tags</h3><a href="components/OutcomeTag.md">Guidelines</a></div><div class="cm-demo"><div class="fd-pad fd-stack">
+<div class="fd-row"><span class="fd-tag fd-tag-null"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M6 18 18 6"/></svg>Null result</span><span class="fd-tag fd-tag-caution">Inconclusive</span><span class="fd-tag fd-tag-caution">Underpowered</span><span class="fd-tag fd-tag-open">Replication attempt</span></div>
+<div class="fd-row"><span class="fd-tag fd-tag-outline">Preregistered</span><span class="fd-tag fd-tag-open">Open data</span><span class="fd-tag fd-tag-open">Open materials</span><span class="fd-tag">Survey</span><span class="fd-tag">Experiment</span></div>
+</div></div></div><div class="cm"><div class="cm-h"><h3 class="heading-3">Buttons</h3><a href="components/Button.md">Guidelines</a></div><div class="cm-demo"><div class="fd-pad fd-stack">
+<div class="fd-row"><button class="fd-btn fd-btn-primary"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search records</button><button class="fd-btn fd-btn-deposit"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>Deposit a study</button><button class="fd-btn fd-btn-secondary"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v12M6 11l6 6 6-6M5 20h14"/></svg>Download data</button><button class="fd-btn fd-btn-quiet">Cancel</button></div>
+<div class="fd-row"><button class="fd-btn fd-btn-primary fd-btn-sm">Apply filters</button><button class="fd-btn fd-btn-secondary fd-btn-sm"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copy citation</button><button class="fd-btn fd-btn-deposit" disabled>Submit for review</button></div>
+</div></div></div><div class="cm"><div class="cm-h"><h3 class="heading-3">Filter sidebar</h3><a href="components/FilterSidebar.md">Guidelines</a></div><div class="cm-demo"><div class="fd-pad">
+<aside class="fd-filters" aria-label="Filter results">
+  <p class="fd-eyebrow">Refine results</p>
+  <fieldset><legend>Outcome</legend>
+    <label class="fd-check"><input type="checkbox" checked>Null result<span class="fd-count">1,284</span></label>
+    <label class="fd-check"><input type="checkbox">Inconclusive<span class="fd-count">316</span></label>
+    <label class="fd-check"><input type="checkbox">Replication attempt<span class="fd-count">207</span></label>
+  </fieldset>
+  <fieldset><legend>Discipline</legend>
+    <label class="fd-check"><input type="checkbox" checked>Social psychology<span class="fd-count">642</span></label>
+    <label class="fd-check"><input type="checkbox">Cognitive psychology<span class="fd-count">388</span></label>
+    <label class="fd-check"><input type="checkbox">Political science<span class="fd-count">151</span></label>
+    <label class="fd-check"><input type="checkbox">Economics<span class="fd-count">97</span></label>
+  </fieldset>
+  <fieldset><legend>Openness</legend>
+    <label class="fd-check"><input type="checkbox">Preregistered<span class="fd-count">903</span></label>
+    <label class="fd-check"><input type="checkbox">Open data<span class="fd-count">1,120</span></label>
+  </fieldset>
+</aside></div></div></div><div class="cm"><div class="cm-h"><h3 class="heading-3">Citation box</h3><a href="components/CitationBox.md">Guidelines</a></div><div class="cm-demo"><div class="fd-pad">
+<section class="fd-cite" aria-labelledby="cite-h-demo">
+  <div class="fd-cite-head"><h4 id="cite-h-demo">Cite this null result</h4><select aria-label="Citation style"><option>APA 7</option><option>BibTeX</option><option>RIS</option><option>Chicago</option></select><button class="fd-btn fd-btn-secondary fd-btn-sm"><svg class="fd-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>Copy</button></div>
+  <p class="fd-cite-body">Example Author, A., &amp; Example Author, B. (2026). <i>Recalling past charitable acts does not reduce subsequent donations</i> [Null result, preregistered]. The File Drawer. <span class="fd-doi">https://doi.org/10.5072/FD.2026.0412</span></p>
+</section></div></div></div>
+</div></section>
+<section id="voice"><div class="wrap">
+  <p class="eyebrow">06 · Voice</p><h2 class="heading-2">Voice and wording</h2>
+  <p class="intro">Plain, collegial and unembarrassed, like a careful methods section. A null result is a finding.</p>
+  <div class="cols">
+    <div><h3 class="heading-3 do">Say</h3><ul><li>"Null result," "did not detect," "no reliable difference"</li><li>Titles that state the finding: "Recalling past charitable acts does not reduce subsequent donations"</li><li>"Deposit a study"</li><li>"No deposits match yet. If you have tested this, yours could be the first."</li></ul></div>
+    <div><h3 class="heading-3 dont">Avoid</h3><ul><li>"Failed," "negative," "didn't work" ("failed replication" is fine for replication attempts)</li><li>Red, warning icons or "unfortunately" next to a null result</li><li>Title Case, emoji, exclamation marks</li><li>Question titles like "Moral licensing?"</li></ul></div>
+  </div>
+</div></section>
+<section id="use"><div class="wrap">
+  <p class="eyebrow">07 · For developers</p><h2 class="heading-2">Using these files</h2>
+  <p class="intro">Link the two stylesheets in that order, and everything here is available: color variables like <code>var(--navy)</code>, type classes like <code>class="heading-2"</code>, and components like <code>class="fd-btn fd-btn-deposit"</code>. Set <code>data-theme="dark"</code> on <code>&lt;html&gt;</code> to switch themes. Full rules are in <a href="README.md">README.md</a> and the guidelines in <a href="components/">components/</a>.</p>
+  <pre class="fd-cite-body" style="border-radius:var(--radius-lg);overflow-x:auto;font-family:var(--font-mono);font-size:13px">&lt;link rel="stylesheet" href="brand/css/tokens.css"&gt;
+&lt;link rel="stylesheet" href="brand/css/components.css"&gt;</pre>
+</div></section>
+</main>
+<footer><div class="wrap">The File Drawer · Null results repository · Brand assets, v1</div></footer>
+<script>
+  var btn = document.getElementById('theme'), root = document.documentElement;
+  btn.addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') !== 'dark';
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    btn.textContent = dark ? 'Light theme' : 'Dark theme';
+  });
+</script>
+</body>
+</html>
