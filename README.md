@@ -56,14 +56,19 @@ Full component specifications are in the [repo Issues](../../issues). User stori
 
 ## Installation
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. Running the website locally also needs **Node.js 20+**, which includes `npm`. The Python package, the tests and the Quick start below don't need Node.
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/File-drawer-CSE/file_drawer_main.git
 cd file_drawer_main
 
-# 2. (Recommended) create a fresh environment
+# 2. Create an environment, with ONE of these options:
+# Option A (easiest): conda installs Python, Node.js and npm together
+conda env create -f environment.yaml
+conda activate cse583
+
+# Option B: a Python venv. This does not include Node.js; install that separately (see below)
 python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
@@ -73,6 +78,8 @@ pip install .
 # For development (tests and linting):
 pip install -e ".[dev]"
 ```
+
+**Getting Node.js without conda.** Install the Node.js 20 LTS from [nodejs.org](https://nodejs.org). On Ubuntu, use [nvm](https://github.com/nvm-sh/nvm) (`nvm install 20`) rather than `apt install nodejs npm`, whose version is often too old. Check it worked with `node --version` (20 or higher) and `npm --version`.
 
 ## Quick start
 
@@ -158,7 +165,7 @@ When the website runs, it keeps its database and uploaded files in `data/` (set 
 
 ## Running the website
 
-The website has two parts that run side by side: the Python API (`src/file_drawer/api.py`) and the React front end (`src/frontend/`). You need Python 3.10+ and Node.js 20+ (both are in `environment.yaml`).
+The website has two parts that run side by side: the Python API (`src/file_drawer/api.py`) and the React front end (`src/frontend/`). You need Python 3.10+ and Node.js 20+. If `npm` isn't found, see [Installation](#installation).
 
 ```bash
 # Terminal 1: the API, at http://127.0.0.1:8000 (interactive docs at /docs)
