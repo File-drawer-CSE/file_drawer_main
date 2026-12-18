@@ -77,6 +77,7 @@ def main() -> list[str]:
     first = dict(db.execute("SELECT * FROM records WHERE id = ?", (ids[0],)).fetchone())
     for study in related_records(db, first):
         print(f"   - {study['title']}")
+    db.close()
     return titles
 
 

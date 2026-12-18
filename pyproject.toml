@@ -29,7 +29,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3.3", "pytest-cov", "httpx", "ruff"]
+dev = ["pytest>=8.3.3", "pytest-cov", "httpx2", "ruff"]
 
 [project.scripts]
 file-drawer-admin = "file_drawer.admin:main"
@@ -39,6 +39,8 @@ file-drawer-admin = "file_drawer.admin:main"
 [tool.pytest.ini_options]
 testpaths = ["test"]
 pythonpath = ["src"]
+# Fail if a test leaves a database connection open.
+filterwarnings = ["error::ResourceWarning", "error::pytest.PytestUnraisableExceptionWarning"]
 
 [tool.ruff]
 line-length = 100

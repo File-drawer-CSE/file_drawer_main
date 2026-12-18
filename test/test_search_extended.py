@@ -2,7 +2,17 @@
 
 import sqlite3
 
+import pytest
+
 from file_drawer.search import add_record, connect, search_page, search_records
+
+
+@pytest.fixture
+def db():
+    """An empty in-memory database, closed again after each test."""
+    db = connect(":memory:")
+    yield db
+    db.close()
 
 
 def test_old_database_is_upgraded_and_keeps_its_records(tmp_path):
@@ -21,25 +31,23 @@ def test_old_database_is_upgraded_and_keeps_its_records(tmp_path):
     db = connect(path)
     assert db.execute("PRAGMA user_version").fetchone()[0] == 2
     assert [r["title"] for r in search_records(db, q="upgrade")] == ["Old study"]
+    db.close()
 
 
-def test_unpublished_records_are_not_searchable():
-    db = connect(":memory:")
+def test_unpublished_records_are_not_searchable(db):
     record = add_record(db, title="Pending study", abstract="waiting for review")
     db.execute("UPDATE records SET status = 'review' WHERE id = ?", (record["id"],))
     assert search_records(db, q="pending") == []
     assert len(search_records(db, q="pending", status="review")) == 1
 
 
-def test_filters_accept_several_values():
-    db = connect(":memory:")
+def test_filters_accept_several_values(db):
     for outcome in ("null", "inconclusive", "underpowered"):
         add_record(db, title=outcome, abstract="a study", outcome=outcome)
     assert len(search_records(db, outcome=["null", "underpowered"])) == 2
 
 
-def test_facet_counts_ignore_their_own_selection():
-    db = connect(":memory:")
+def test_facet_counts_ignore_their_own_selection(db):
     add_record(db, title="A", abstract="x", domain="Social psychology", outcome="null")
     add_record(db, title="B", abstract="x", domain="Social psychology", outcome="inconclusive")
     add_record(db, title="C", abstract="x", domain="Health psychology", outcome="null")
@@ -52,8 +60,7 @@ def test_facet_counts_ignore_their_own_selection():
     assert {"value": "Social psychology", "count": 1} in page["facets"]["subfield"]
 
 
-def test_sorting_and_paging():
-    db = connect(":memory:")
+def test_sorting_and_paging(db):
     for title, n in (("small", 20), ("large", 900), ("medium", 150)):
         record = add_record(db, title=title, abstract="a study")
         db.execute("UPDATE records SET n = ? WHERE id = ?", (n, record["id"]))
