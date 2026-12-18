@@ -1,3 +1,5 @@
+import pytest
+
 from file_drawer.search import add_record, connect, get_record, search_records
 
 
@@ -159,3 +161,37 @@ def test_search_records():
     assert search_results1[1]["domain"] == "Science"
     assert search_results2[0]["domain"] == "Math"
     test_dbase.close()
+
+
+# Edge Test 2 (A test that checks for an exception being raised when the function encounters an error condition.)
+def test_search_record_2():
+    """
+    author: AbhirajS
+    reviewer: AseelR
+    category: edge test
+    justification: I am making a edge test to test that an exception is raised for the search_records() function when the limit is less than 1, greater than 100, or the offset is negative.
+    """
+    test_db2 = connect(path=":memory:")
+    # Check boundary conditiion for limit = 100.
+    assert search_records(db=test_db2, limit=100, offset=1) == []
+
+    # Check boundary conditiion for limit = 1.
+    assert search_records(db=test_db2, limit=1, offset=1) == []
+
+    # Check boundary conditiion for offset = 0.
+    assert search_records(db=test_db2, limit=1, offset=0) == []
+
+    # Check uf setting the limit to 0 will raise an error.
+    with pytest.raises(ValueError):
+        search_records(db=test_db2, limit=0, offset=1)
+
+    # Check uf setting the limit to 101 will raise an error.
+    with pytest.raises(ValueError):
+        search_records(db=test_db2, limit=101, offset=1)
+
+    # Check uf setting the offset to -1 will raise an error.
+    with pytest.raises(ValueError):
+        search_records(db=test_db2, limit=1, offset=-1)
+
+    assert search_records(test_db2) == []
+    test_db2.close()
