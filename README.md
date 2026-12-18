@@ -79,7 +79,7 @@ pip install .
 pip install -e ".[dev]"
 ```
 
-**Getting Node.js without conda.** Install the Node.js 20 LTS from [nodejs.org](https://nodejs.org). On Ubuntu, use [nvm](https://github.com/nvm-sh/nvm) (`nvm install 20`) rather than `apt install nodejs npm`, whose version is often too old. Check it worked with `node --version` (20 or higher) and `npm --version`.
+**Getting Node.js without conda.** Install the Node.js 20 LTS from [nodejs.org](https://nodejs.org). On Ubuntu, use [nvm](https://github.com/nvm-sh/nvm) (`nvm install 20`) rather than `apt`: Ubuntu's `nodejs` package doesn't include npm and is often too old, while nvm installs both. Check it worked with `node --version` (20 or higher) and `npm --version`.
 
 ## Quick start
 
