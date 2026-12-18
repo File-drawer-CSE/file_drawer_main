@@ -1,5 +1,5 @@
 <!--
-  TEAM TODOs before Dec 18. Search this file for "TODO" and delete this comment when finished.
+
   1. Fill in the AI disclosure, and check your row in the team table.
 -->
 
@@ -243,8 +243,6 @@ Continuous integration runs the tests, coverage, and the linter on every push an
 
 ## Use of generative AI
 
-<!-- TODO: each team member should add how they used AI. Be specific about what was generated and what was reviewed or changed by a person. -->
-
 We used generative AI tools during development as described below. A team member reviewed, tested, and edited all AI-assisted output before it was committed.
 
 - **Claude (Anthropic)** helped with:
@@ -255,8 +253,6 @@ We used generative AI tools during development as described below. A team member
   - Drafting this README and our project-tracking checklist
   - Lay Heng used Claude to find Python packages that are commonly used for search and filter (e.g., Tantivy-py, Whoosh, txtai, and Django Filter), then Lay Heng went directly to the GitHub of these Python packages to independently verify the functions of the packages. 
 - **Claude Code (Anthropic)** helped write the code that connects the website to the Python backend: the API routes, accounts and sessions, file uploads, the admin review workflow, the database schema upgrade, the matching front-end changes, and their tests. MJ Schneider directed the design (server-side accounts, admin review before publishing, real file storage) and reviewed the changes. It was verified with the automated test suite (`pytest`, including permission and upload tests), `ruff`, and by running the API and website together and walking through deposit, review, search, download and deletion.
-- TODO: other tools such as GitHub Copilot or ChatGPT, and what they were used for
-- TODO: say whether any code in `src/` or `test/` was AI-generated and how it was verified
 - Lay Heng used Google Gemini to find resources on how account creation works (e.g., medium article "What really happens when you create an account on a website?") and resources on how to implement password hashing  (e.g.,
 FreeCodeCamp.com "How to Perform Secure Hashing Using Python's hashlib Module"). Lay Heng then went directly to the medium article to read if it aligned with the project goals. Lay Heng went to the FreeCodeCamp website to learn more about how to implement password hashing via hashlib, and wrote up a prototype  inspired by the article's code with additional features (account_auth_manager.py was inspired mostly from FreeCodeCamp.com's article) laid out recommended by Open Worldwide Application Security Project (from FreeCodeCamp's recommendation).
 - Aseel Rawashdeh used ChatGPT to help identify potential technologies for implementing the search and filtering functionality, including SQLite FTS5, Tantivy-py, and Elasticsearch. I also independently researched these options through Google searches, developer forums (Reddit, Stack Overflow, and Medium), official documentation, and explanatory videos. AI helped refine the options and identify challenges of implementation that guided our decision. I also used ChatGPT to assist with planning and implementing the initial SQLite FTS5 database prototype. It provided some starter code and scaffolding for the database structure, keyword search, metadata filtering, and FastAPI integration. I used this as a starting point for development, consulted documentation to better understand the implementation, and tested the functionality locally. 
