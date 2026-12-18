@@ -150,8 +150,10 @@ file-drawer/
 │   │   ├── storage.py        # uploaded files and the data folder
 │   │   ├── database.py       # SQLite schema and upgrades
 │   │   └── admin.py          # file-drawer-admin command
-│   └── frontend/             # React + Vite web app
-│       └── brand/logos/      # logo files
+│   ├── frontend/             # React + Vite web app
+│   │   └── brand/logos/      # logo files
+│   └── prototype/            # proof of concept scripts (not part of the main application)
+│       └── account_auth_manager.py # PBKDF2 password hashing prototype
 ├── test/
 │   └── test_*.py
 ├── Dockerfile                # builds the deployable site (website + API)
